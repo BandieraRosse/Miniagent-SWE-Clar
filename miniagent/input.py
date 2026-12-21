@@ -1,0 +1,406 @@
+"""Small command menu and Unicode editing helpers for the optional terminal UI.
+
+Text positions are Python character offsets, never terminal display columns. The
+cluster rules cover mixed CJK/Latin input, combining marks and common emoji; this
+is deliberately not a full implementation of Unicode text segmentation.
+"""
+
+from bisect import bisect_left, bisect_right
+from dataclasses import dataclass
+import threading
+import unicodedata
+
+try:
+    from prompt_toolkit.completion import Completer, Completion, CompleteEvent
+except ImportError:
+    Completer = object
+    Completion = CompleteEvent = None
+
+
+@dataclass(frozen=True)
+class Command:
+    name: str
+    description: str
+    arguments: str = ""
+    choices: tuple = ()
+    aliases: tuple = ()
+    hidden: bool = False
+
+
+COMMANDS = (
+    Command("clear", "清空当前对话并开始新会话"),
+    Command("resume", "选择并恢复已保存的会话", "[ID|latest]", ("latest",)),
+    Command("status", "查看模型、权限和会话状态"),
+    Command("model", "选择模型与思考档位", "[名称 [档位]]"),
+    Command("permissions", "查看或切换操作权限", "[ask|trust|read-only|rules|reset]", ("ask", "trust", "read-only", "rules", "reset"), ("approval",)),
+    Command("api", "查看或选择协议", "[auto|responses|chat]", ("auto", "responses", "chat")),
+    Command("thinking", "设置思考显示", "[auto|full|summary|off]", ("auto", "full", "summary", "off")),
+    Command("corpus", "语料库与检索", "[操作]", ("list", "create", "add", "docs", "read", "search", "index", "export", "help")),
+    Command("embedding", "向量服务", "[操作]", ("list", "set", "key", "delete", "help")),
+    Command("agent", "管理工作区 Agent", "[操作]", ("list", "create", "edit", "copy", "use", "off", "delete", "help")),
+    Command("skills", "刷新或管理 Skill", "[操作]"),
+    Command("search", "查看或保存联网搜索和网页读取开关", "[auto|native|bing|exa|off]", ("auto", "native", "bing", "exa", "off", "on")),
+    Command("stats", "查看工具统计或逐轮用量", "[工具名|turns]", ("turns",)),
+    Command("continue", "恢复等待结果、中断或达到轮次上限的任务"),
+    Command("clarify", "下一条任务先只读澄清需求", "[任务]"),
+    Command("jobs", "查看当前进程及近期命令的状态"),
+    Command("cancel", "停止指定的后台任务", "JOB_ID"),
+    Command("new", "开始新会话，保留旧会话供恢复"),
+    Command("settings", "配置 API 来源、URL、模型和密钥"),
+    Command("provider", "切换 API 来源", "[deepseek|openai]", ("deepseek", "openai")),
+    Command("compact", "压缩较早的对话上下文"),
+    Command("help", "显示命令和快捷键"),
+    Command("image", "添加图片到下一任务，或查看待发数量", "[路径|paste|screenshot|#编号|clear]",
+            ("paste", "screenshot", "clear")),
+    Command("media", "添加媒体附件", "[路径|#编号|clear]"),
+    Command("logs", "查看最近 10 条压缩诊断"),
+    Command("workspaces", "查看工作目录与会话数量"),
+    Command("quit", "保存会话并退出", aliases=("exit",)),
+    Command("sessions", "列出已保存的会话", hidden=True),
+    Command("save", "保存当前会话", hidden=True),
+    Command("paste", "普通输入模式下输入多行文本", hidden=True),
+)
+
+
+def help_text():
+    lines = []
+    for command in COMMANDS:
+        if not command.hidden:
+            usage = f"/{command.name} {command.arguments}".rstrip()
+            lines.append(f"{usage:<27} {command.description}")
+    lines.append("兼容命令：/exit、/approval、/sessions、/save、/paste。")
+    lines.extend([
+        "",
+        "增强输入：输入 / 显示菜单；↑/↓ 选择，Tab 补全，Enter 执行。",
+        "任务开头输入 $ 后可用 Tab 补全 Skill 名称。",
+        "运行中按 Enter 排队，输入框为空时按 Shift+← 撤回最新一条。",
+        "Ctrl+T 切换工具摘要/详情；执行中即时切换，输入时可查看历史工具调用。",
+        "Enter 提交；Alt+Enter 或 Ctrl+J 换行；支持直接粘贴多行。",
+        "←/→、Backspace、Delete 按字符操作；Ctrl+W 删除一个英文单词或一个汉字。",
+        "增强终端运行中按 Esc 暂停并保留进程。Ctrl+C 先清空草稿，空输入时打开任务菜单。Ctrl+D 在空输入时退出。",
+        "普通输入：行末反斜杠续行，或 /paste 后单独输入 /end 提交。",
+    ])
+    return "\n".join(lines)
+
+
+def register_approval(bindings, terminal, approving, shown_approval):
+    @bindings.add('y', filter=approving, eager=True)
+    @bindings.add('Y', filter=approving, eager=True)
+    @bindings.add('n', filter=approving, eager=True)
+    @bindings.add('N', filter=approving, eager=True)
+    @bindings.add('a', filter=approving, eager=True)
+    @bindings.add('A', filter=approving, eager=True)
+    def approve(event):
+        with terminal._lock:
+            pending = terminal._approval
+            if pending is None or pending is not shown_approval():
+                return
+            answer = event.data.lower()
+            if answer == 'a' and pending.get('rule') is None:
+                return
+            pending['allowed'] = answer in {'y', 'a'} and not terminal._stopping
+            if pending['allowed'] and answer == 'a':
+                terminal.approval_rules.add(pending['rule'])
+            terminal._approval = None
+            terminal._changed()
+            pending['event'].set()
+
+
+class ActionEvent(threading.Event):
+    keep_jobs = False
+    job_ids = None
+
+    def cancel_jobs(self, manager):
+        if self.job_ids is None:
+            manager.cancel_all()
+        else:
+            for identifier in self.job_ids:
+                manager.cancel(identifier, observe=False)
+
+
+class TurnPaused(KeyboardInterrupt):
+    """Escape stopped the current action without cancelling shell jobs."""
+
+
+class TaskMenu:
+    """A nonblocking picker tied to one running action, never to the next one."""
+
+    options = (("stop", "1. 取消任务    停止当前任务，留在 MiniAgent"),
+               ("background", "2. 后台运行    退出界面，让当前任务继续运行"),
+               ("exit", "3. 退出        停止任务并退出 MiniAgent"))
+
+    def can_detach(self):
+        ui = self.terminal
+        return (ui.release and ui._accept_followups and not ui._pending_inputs
+                and ui._approval is None)
+
+    def __init__(self, terminal):
+        self.terminal = terminal
+        self.pending = None
+
+    def active(self):
+        return self.pending is not None and self.pending["action"] is self.terminal._cancel_event
+
+    def request(self):
+        request = self.pending if self.active() else self.terminal._request
+        return request if request and request['kind'] == 'choose' else None
+
+    def accepting_followups(self):
+        ui = self.terminal
+        return (ui._busy and ui._accept_followups and not ui._stopping and ui._request is None
+                and ui._approval is None and not self.active())
+
+    def handle_key(self, buffer, ctrl_c):
+        ui = self.terminal
+        with ui._lock:
+            if self.active():
+                self.pending = None
+            elif ctrl_c and buffer.text:
+                buffer.reset()
+            elif not ctrl_c and ui._cancel:
+                ui._cancel(keep_jobs=True)
+            elif not ui._stopping and ui._cancel_event is not None:
+                options = self.options if self.can_detach() else (
+                    self.options[0], ("exit", "2. 退出        停止任务并退出 MiniAgent"))
+                self.pending = dict(kind="choose", label="任务仍在运行，请选择如何处理", action=ui._cancel_event,
+                                    index=0, options=options, headings={}, lines=range(len(options)))
+            ui._changed()
+
+    def select(self, request, value):
+        ui = self.terminal
+        with ui._lock:
+            if not self.active() or self.pending is not request:
+                return
+            self.pending = None
+            if value == "background":
+                if self.can_detach():
+                    ui.detached = True
+                    ui._app.exit()
+            else:
+                ui.exit_requested = value == "exit"
+                ui._cancel()
+            ui._changed()
+
+
+def cancel_hint(terminal, buffer):
+    if terminal._busy:
+        return 'Esc 暂停 · Ctrl+C ' + ('清空输入' if buffer.text else '任务菜单')
+    if terminal._request and terminal._request['kind'] != 'read':
+        return 'Ctrl+C / Esc 取消'
+    return 'Ctrl+C 清空输入' if buffer.text else 'Ctrl+C 退出'
+
+
+class SlashCompleter(Completer):
+    """Complete slash commands and Skill references at the start of an input."""
+
+    def __init__(self, choices=None, *, skill_choices=None):
+        if Completion is None:
+            raise ImportError("Install mini-agent-harness[terminal] for enhanced input")
+        self.choices = choices or {}
+        self.skill_choices = skill_choices
+
+    def _complete_skill(self, token):
+        if self.skill_choices is None or any(char.isspace() for char in token):
+            return
+        labels = {"global": "全局", "workspace": "工作区", "system": "内置"}
+        scope, separator, prefix = token.partition(":")
+        if not separator:
+            scope, prefix = None, token
+        elif scope not in labels:
+            return
+        for name, description, _, source in self.skill_choices(scope):
+            if name.startswith(prefix):
+                value = f"{source}:{name}" if scope else name
+                yield Completion(value, start_position=-len(token), display_meta=f"{labels[source]} · {description}")
+
+    def get_completions(self, document, complete_event):
+        text = document.text_before_cursor
+        # Limit completions to the first input line and keep the rest of a prompt intact.
+        if "\n" in document.text or document.text_after_cursor:
+            return
+        prompt = text.lstrip()
+        if prompt.startswith("$"):
+            yield from self._complete_skill(prompt[1:])
+            return
+        if not text.startswith("/"):
+            return
+        if not any(char.isspace() for char in text):
+            prefix = text[1:]
+            for command in COMMANDS:
+                names = (command.name, *command.aliases)
+                for name in names:
+                    if name.startswith(prefix) and (prefix or not command.hidden and name == command.name):
+                        yield Completion(
+                            "/" + name, start_position=-len(text),
+                            display="/" + name,
+                            display_meta=f"{command.arguments} {command.description}".strip(),
+                        )
+            return
+        name, _, tail = text.partition(" ")
+        if " " in tail or not name or not tail and not text.endswith(" "):
+            return
+        command = next((item for item in COMMANDS if name[1:] in (item.name, *item.aliases)), None)
+        if command is None:
+            return
+        choices = self.choices.get(command.name, command.choices)
+        if callable(choices):
+            choices = choices()
+        labels = {"ask": "每次修改或运行命令前确认", "trust": "信任当前项目会话", "latest": "恢复最近的会话"}
+        for value in choices:
+            if value.startswith(tail):
+                yield Completion(value, start_position=-len(tail), display_meta=labels.get(value, command.description))
+
+
+def register_completion_bindings(bindings, completer):
+    """Codex-style Tab completes; Enter accepts a menu choice and submits."""
+    from prompt_toolkit.buffer import CompletionState
+    from prompt_toolkit.filters import Condition
+
+    def candidates(buffer):
+        if buffer.complete_state:
+            return buffer.complete_state.completions
+        return list(completer.get_completions(buffer.document, CompleteEvent(completion_requested=True)))
+
+    def selected(buffer):
+        state = buffer.complete_state
+        if state and state.current_completion:
+            return state.current_completion
+        choices = candidates(buffer)
+        return choices[0] if choices else None
+
+    @bindings.add("tab")
+    def complete(event):
+        buffer = event.current_buffer
+        completion = selected(buffer)
+        if completion:
+            buffer.apply_completion(completion)
+            buffer.insert_text(" ")
+
+    @Condition
+    def has_menu():
+        from prompt_toolkit.application.current import get_app
+        return bool(candidates(get_app().current_buffer))
+
+    @bindings.add("down", filter=has_menu)
+    @bindings.add("up", filter=has_menu)
+    def select(event):
+        buffer = event.current_buffer
+        if not buffer.complete_state:
+            buffer.complete_state = CompletionState(buffer.document, candidates(buffer))
+        state = buffer.complete_state
+        direction = -1 if event.key_sequence[-1].key == "up" else 1
+        if state.complete_index is None:
+            index = len(state.completions) - 1 if direction < 0 else 0
+        else:
+            index = (state.complete_index + direction) % len(state.completions)
+        buffer.go_to_completion(index)
+
+    @bindings.add("enter")
+    def submit(event):
+        buffer = event.current_buffer
+        state = buffer.complete_state
+        # A Skill prefix submits as typed unless the user chose a candidate.
+        implicit_command = not buffer.text.endswith(" ") and not buffer.text.lstrip().startswith("$")
+        if (state and state.current_completion) or implicit_command:
+            completion = selected(buffer)
+            if completion:
+                buffer.apply_completion(completion)
+        buffer.validate_and_handle()
+
+
+def grapheme_boundaries(text):
+    """Return offsets around common user-perceived characters, including emoji."""
+    boundaries = [0]
+    regional_run = 0
+    for index, char in enumerate(text):
+        code = ord(char)
+        regional = 0x1F1E6 <= code <= 0x1F1FF
+        extend = (unicodedata.category(char).startswith("M")
+                  or 0x1F3FB <= code <= 0x1F3FF or 0xE0020 <= code <= 0xE007F)
+        previous = text[index - 1] if index else ""
+        joined = (extend or char == "\u200d" or previous == "\u200d"
+                  or regional and regional_run % 2 == 1 or previous == "\r" and char == "\n")
+        if previous in {"\r", "\n"} and not (previous == "\r" and char == "\n"):
+            joined = False
+        if char in {"\r", "\n"} and not (previous == "\r" and char == "\n"):
+            joined = False
+        if index and not joined:
+            boundaries.append(index)
+        regional_run = regional_run + 1 if regional else 0
+    if text:
+        boundaries.append(len(text))
+    return boundaries
+
+
+def previous_word_start(text, cursor):
+    """Ctrl+W removes a Latin word, one CJK character, or a punctuation run."""
+    points = grapheme_boundaries(text)
+    index = bisect_left(points, cursor) - 1
+    while index >= 0 and text[points[index]:points[index + 1]].isspace():
+        index -= 1
+    if index < 0:
+        return 0
+
+    def kind(cluster):
+        first = cluster[0]
+        code = ord(first)
+        if (0x3400 <= code <= 0x9FFF or 0xF900 <= code <= 0xFAFF
+                or 0x20000 <= code <= 0x323AF or 0x3040 <= code <= 0x30FF):
+            return "cjk"
+        return "word" if first.isalnum() or first == "_" else "punctuation"
+
+    category = kind(text[points[index]:points[index + 1]])
+    if category != "cjk":
+        while index > 0:
+            previous = text[points[index - 1]:points[index]]
+            if previous.isspace() or kind(previous) != category:
+                break
+            index -= 1
+    return points[index]
+
+
+def register_editing_bindings(bindings):
+    """Use common character boundaries for movement and both delete directions."""
+    from prompt_toolkit.document import Document
+
+    def remove(buffer, start, end):
+        buffer.document = Document(buffer.text[:start] + buffer.text[end:], start)
+
+    @bindings.add("left")
+    @bindings.add("c-b")
+    def left(event):
+        buffer = event.current_buffer
+        points = grapheme_boundaries(buffer.text)
+        buffer.cursor_position = points[max(0, bisect_left(points, buffer.cursor_position) - 1)]
+
+    @bindings.add("right")
+    @bindings.add("c-f")
+    def right(event):
+        buffer = event.current_buffer
+        points = grapheme_boundaries(buffer.text)
+        buffer.cursor_position = points[min(len(points) - 1, bisect_right(points, buffer.cursor_position))]
+
+    @bindings.add("backspace")
+    def backspace(event):
+        buffer = event.current_buffer
+        if buffer.cursor_position:
+            points = grapheme_boundaries(buffer.text)
+            index = bisect_left(points, buffer.cursor_position)
+            remove(buffer, points[index - 1], points[index])
+
+    @bindings.add("delete")
+    def delete(event):
+        buffer = event.current_buffer
+        if buffer.cursor_position < len(buffer.text):
+            points = grapheme_boundaries(buffer.text)
+            index = bisect_right(points, buffer.cursor_position)
+            remove(buffer, points[index - 1], points[index])
+
+    @bindings.add("c-w")
+    @bindings.add("escape", "backspace")
+    def delete_word(event):
+        buffer = event.current_buffer
+        if buffer.cursor_position:
+            points = grapheme_boundaries(buffer.text)
+            end = points[bisect_left(points, buffer.cursor_position)]
+            remove(buffer, previous_word_start(buffer.text, end), end)

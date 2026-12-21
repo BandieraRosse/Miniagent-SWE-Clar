@@ -1,0 +1,1878 @@
+{
+  "stage": "comparison",
+  "protocol": 5,
+  "tasks": [
+    "SWECLAR-073",
+    "SWECLAR-058",
+    "SWECLAR-018",
+    "SWECLAR-044",
+    "SWECLAR-038",
+    "SWECLAR-030",
+    "SWECLAR-092",
+    "SWECLAR-084",
+    "SWECLAR-033",
+    "SWECLAR-053",
+    "SWECLAR-088",
+    "SWECLAR-062",
+    "SWECLAR-065",
+    "SWECLAR-071",
+    "SWECLAR-069",
+    "SWECLAR-028",
+    "SWECLAR-052",
+    "SWECLAR-009",
+    "SWECLAR-068",
+    "SWECLAR-035",
+    "SWECLAR-043",
+    "SWECLAR-070",
+    "SWECLAR-064",
+    "SWECLAR-020",
+    "SWECLAR-060",
+    "SWECLAR-083",
+    "SWECLAR-076",
+    "SWECLAR-047",
+    "SWECLAR-003",
+    "SWECLAR-045",
+    "SWECLAR-049",
+    "SWECLAR-042",
+    "SWECLAR-086",
+    "SWECLAR-066",
+    "SWECLAR-048",
+    "SWECLAR-017",
+    "SWECLAR-026",
+    "SWECLAR-021",
+    "SWECLAR-098",
+    "SWECLAR-034",
+    "SWECLAR-100",
+    "SWECLAR-078",
+    "SWECLAR-004",
+    "SWECLAR-089",
+    "SWECLAR-046",
+    "SWECLAR-072",
+    "SWECLAR-081",
+    "SWECLAR-067",
+    "SWECLAR-008"
+  ],
+  "groups": {
+    "G1": {
+      "cs": {
+        "n": 45,
+        "observed_mean": 0.5125925925925926
+      },
+      "ru": {
+        "n": 42,
+        "observed_mean": 0.5011904761904762
+      },
+      "rounds": {
+        "n": 49,
+        "observed_mean": 1.9795918367346939
+      },
+      "question_chars": {
+        "n": 49,
+        "observed_mean": 521.795918367347
+      },
+      "reply_chars": {
+        "n": 49,
+        "observed_mean": 2828.5102040816328
+      },
+      "planned": 49,
+      "passed": 5,
+      "linked": 39,
+      "stops": {
+        "ready": 29,
+        "budget": 20
+      },
+      "multiple_eligible": 0,
+      "policy_differences": 0
+    },
+    "G2-W": {
+      "cs": {
+        "n": 44,
+        "observed_mean": 0.5884469696969697
+      },
+      "ru": {
+        "n": 40,
+        "observed_mean": 0.7145833333333333
+      },
+      "rounds": {
+        "n": 48,
+        "observed_mean": 2.3333333333333335
+      },
+      "question_chars": {
+        "n": 48,
+        "observed_mean": 572
+      },
+      "reply_chars": {
+        "n": 48,
+        "observed_mean": 4821.645833333333
+      },
+      "planned": 49,
+      "passed": 14,
+      "linked": 37,
+      "stops": {
+        "budget": 30,
+        "ready": 13,
+        "invalid_format": 5,
+        "interrupted": 1
+      },
+      "multiple_eligible": 7,
+      "policy_differences": 0
+    },
+    "G2-W+": {
+      "cs": {
+        "n": 47,
+        "observed_mean": 0.5914893617021276
+      },
+      "ru": {
+        "n": 39,
+        "observed_mean": 0.7247863247863248
+      },
+      "rounds": {
+        "n": 48,
+        "observed_mean": 2.2708333333333335
+      },
+      "question_chars": {
+        "n": 48,
+        "observed_mean": 347.2291666666667
+      },
+      "reply_chars": {
+        "n": 48,
+        "observed_mean": 4453.979166666667
+      },
+      "planned": 49,
+      "passed": 16,
+      "linked": 38,
+      "stops": {
+        "budget": 29,
+        "ready": 16,
+        "invalid_format": 3,
+        "interrupted": 1
+      },
+      "multiple_eligible": 4,
+      "policy_differences": 2
+    }
+  },
+  "contrasts": {
+    "G2-W+ vs G2-W": {
+      "cs": {
+        "planned": 49,
+        "matched": 44,
+        "observed": 0.002462121212121204,
+        "wins": 18,
+        "ties": 10,
+        "losses": 16,
+        "bounds": [
+          -0.06309523809523811,
+          0.07976190476190476
+        ],
+        "left": 0.5909090909090909,
+        "right": 0.5884469696969697
+      },
+      "ru": {
+        "planned": 49,
+        "matched": 33,
+        "observed": 0.03888888888888889,
+        "wins": 10,
+        "ties": 13,
+        "losses": 10,
+        "bounds": [
+          -0.1901360544217687,
+          0.1976190476190476
+        ],
+        "left": 0.7717171717171717,
+        "right": 0.7328282828282828
+      },
+      "rounds": {
+        "planned": 49,
+        "matched": 47,
+        "observed": -0.10638297872340426,
+        "wins": 5,
+        "ties": 35,
+        "losses": 7,
+        "left": 2.25531914893617,
+        "right": 2.3617021276595747
+      },
+      "question_chars": {
+        "planned": 49,
+        "matched": 47,
+        "observed": -233.74468085106383,
+        "wins": 4,
+        "ties": 1,
+        "losses": 42,
+        "left": 345.48936170212767,
+        "right": 579.2340425531914
+      },
+      "reply_chars": {
+        "planned": 49,
+        "matched": 47,
+        "observed": -498.9574468085106,
+        "wins": 17,
+        "ties": 1,
+        "losses": 29,
+        "left": 4390.425531914893,
+        "right": 4889.382978723404
+      },
+      "is": {
+        "planned": 49,
+        "matched": 49,
+        "observed": 0.04081632653061224,
+        "wins": 7,
+        "ties": 37,
+        "losses": 5,
+        "left": 0.32653061224489793,
+        "right": 0.2857142857142857,
+        "bootstrap95": [
+          -0.10204081632653061,
+          0.1836734693877551
+        ]
+      }
+    },
+    "G2-W+ vs G1": {
+      "cs": {
+        "planned": 49,
+        "matched": 45,
+        "observed": 0.07629629629629628,
+        "wins": 26,
+        "ties": 7,
+        "losses": 12,
+        "bounds": [
+          0.014965986394557812,
+          0.13741496598639455
+        ],
+        "left": 0.5888888888888889,
+        "right": 0.5125925925925926
+      },
+      "ru": {
+        "planned": 49,
+        "matched": 35,
+        "observed": 0.17857142857142858,
+        "wins": 18,
+        "ties": 12,
+        "losses": 5,
+        "bounds": [
+          0.0044217687074829945,
+          0.3513605442176871
+        ],
+        "left": 0.7104761904761905,
+        "right": 0.5319047619047619
+      },
+      "rounds": {
+        "planned": 49,
+        "matched": 48,
+        "observed": 0.2708333333333333,
+        "wins": 17,
+        "ties": 21,
+        "losses": 10,
+        "left": 2.2708333333333335,
+        "right": 2
+      },
+      "question_chars": {
+        "planned": 49,
+        "matched": 48,
+        "observed": -179.0625,
+        "wins": 12,
+        "ties": 0,
+        "losses": 36,
+        "left": 347.2291666666667,
+        "right": 526.2916666666666
+      },
+      "reply_chars": {
+        "planned": 49,
+        "matched": 48,
+        "observed": 1681.8958333333333,
+        "wins": 41,
+        "ties": 0,
+        "losses": 7,
+        "left": 4453.979166666667,
+        "right": 2772.0833333333335
+      },
+      "is": {
+        "planned": 49,
+        "matched": 49,
+        "observed": 0.22448979591836735,
+        "wins": 12,
+        "ties": 36,
+        "losses": 1,
+        "left": 0.32653061224489793,
+        "right": 0.10204081632653061,
+        "bootstrap95": [
+          0.10204081632653061,
+          0.3469387755102041
+        ]
+      }
+    },
+    "G2-W vs G1": {
+      "cs": {
+        "planned": 49,
+        "matched": 42,
+        "observed": 0.0744047619047619,
+        "wins": 20,
+        "ties": 10,
+        "losses": 12,
+        "bounds": [
+          -0.023979591836734697,
+          0.1596938775510204
+        ],
+        "left": 0.5950396825396825,
+        "right": 0.5206349206349207
+      },
+      "ru": {
+        "planned": 49,
+        "matched": 35,
+        "observed": 0.16952380952380952,
+        "wins": 16,
+        "ties": 11,
+        "losses": 8,
+        "bounds": [
+          0.010884353741496598,
+          0.33741496598639453
+        ],
+        "left": 0.7195238095238096,
+        "right": 0.55
+      },
+      "rounds": {
+        "planned": 49,
+        "matched": 48,
+        "observed": 0.375,
+        "wins": 18,
+        "ties": 24,
+        "losses": 6,
+        "left": 2.3333333333333335,
+        "right": 1.9583333333333333
+      },
+      "question_chars": {
+        "planned": 49,
+        "matched": 48,
+        "observed": 62.5625,
+        "wins": 27,
+        "ties": 0,
+        "losses": 21,
+        "left": 572,
+        "right": 509.4375
+      },
+      "reply_chars": {
+        "planned": 49,
+        "matched": 48,
+        "observed": 2006.375,
+        "wins": 41,
+        "ties": 0,
+        "losses": 7,
+        "left": 4821.645833333333,
+        "right": 2815.2708333333335
+      },
+      "is": {
+        "planned": 49,
+        "matched": 49,
+        "observed": 0.1836734693877551,
+        "wins": 12,
+        "ties": 34,
+        "losses": 3,
+        "left": 0.2857142857142857,
+        "right": 0.10204081632653061,
+        "bootstrap95": [
+          0.04081632653061224,
+          0.32653061224489793
+        ]
+      }
+    }
+  },
+  "sensitivity": true,
+  "supplemental_rows": [
+    {
+      "task": "SWECLAR-058",
+      "resolved": true,
+      "ru_passed": 5,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 0.5,
+        "RU-003": 0.5,
+        "RU-004": 1,
+        "RU-005": 0.5
+      },
+      "cs": 0.6,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G2-W",
+      "rounds": 3,
+      "stop": "budget",
+      "ru": 1.0,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "fc6121d6e3c8da694518dc7816f6d1ab710ac920789258566944fdebabc04ef9",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-003",
+        "RU-004",
+        "RU-005"
+      ],
+      "choices": 3,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 325859,
+          "completion": 44735,
+          "cached": 279263
+        },
+        "candidate_requests": 28,
+        "question_chars": 759,
+        "repairs": 0,
+        "tools": 43,
+        "candidate_seconds": 921.3076172009969,
+        "client_review_seconds": 234.71894255400184,
+        "client": {
+          "input_tokens": 28486,
+          "output_tokens": 5745,
+          "cache_read_tokens": 17176,
+          "llm_calls": 7
+        },
+        "supervisor": {
+          "input_tokens": 24882,
+          "output_tokens": 4862,
+          "cache_read_tokens": 0,
+          "llm_calls": 4
+        },
+        "judge": {
+          "prompt_tokens": 20852,
+          "completion_tokens": 29466
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-058",
+          "group": "G2-W",
+          "run": {
+            "exit": 1,
+            "seconds": 0.9878156970007694,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-058",
+          "group": "G2-W",
+          "run": {
+            "exit": 0,
+            "seconds": 1168.8108269349996
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 550.8949120870002
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 759,
+      "reply_chars": 6585
+    },
+    {
+      "task": "SWECLAR-018",
+      "resolved": true,
+      "ru_passed": 5,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0,
+        "RU-002": 0.5,
+        "RU-003": 1,
+        "RU-004": 0.5,
+        "RU-005": 0.5
+      },
+      "cs": 0.5,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G2-W+",
+      "rounds": 1,
+      "stop": "ready",
+      "ru": 1.0,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "6a1ff17fedaa8fe36910d7347f1db1f89abd3cd8fb04396eb3dfa23f5a342d93",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-003",
+        "RU-004",
+        "RU-005"
+      ],
+      "choices": 1,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 197597,
+          "completion": 8670,
+          "cached": 124734
+        },
+        "candidate_requests": 12,
+        "question_chars": 149,
+        "repairs": 1,
+        "tools": 32,
+        "candidate_seconds": 198.32881027499752,
+        "client_review_seconds": 148.82451459799995,
+        "client": {
+          "input_tokens": 11912,
+          "output_tokens": 2709,
+          "cache_read_tokens": 0,
+          "llm_calls": 2
+        },
+        "supervisor": {
+          "input_tokens": 13613,
+          "output_tokens": 4519,
+          "cache_read_tokens": 0,
+          "llm_calls": 2
+        },
+        "judge": {
+          "prompt_tokens": 22654,
+          "completion_tokens": 28710
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-018",
+          "group": "G2-W+",
+          "run": {
+            "exit": 1,
+            "seconds": 0.6864497379992827,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-018",
+          "group": "G2-W+",
+          "run": {
+            "exit": 0,
+            "seconds": 358.8882236360005
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 556.604129198
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 149,
+      "reply_chars": 2731
+    },
+    {
+      "task": "SWECLAR-044",
+      "resolved": false,
+      "ru_passed": 2,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 1,
+        "RU-003": 0,
+        "RU-004": 0,
+        "RU-005": 0
+      },
+      "cs": 0.3,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G2-W",
+      "rounds": 3,
+      "stop": "budget",
+      "ru": 0.4,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "a3e005f770562273a2eb707945dac9a28dc177e981c51cf2403c7dda350fb759",
+      "passes": [
+        "RU-001",
+        "RU-002"
+      ],
+      "choices": 3,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 120732,
+          "completion": 23824,
+          "cached": 90042
+        },
+        "candidate_requests": 19,
+        "question_chars": 755,
+        "repairs": 0,
+        "tools": 42,
+        "candidate_seconds": 507.28852797500076,
+        "client_review_seconds": 481.66098030899957,
+        "client": {
+          "input_tokens": 45740,
+          "output_tokens": 8060,
+          "cache_read_tokens": 47996,
+          "llm_calls": 13
+        },
+        "supervisor": {
+          "input_tokens": 41965,
+          "output_tokens": 13637,
+          "cache_read_tokens": 26191,
+          "llm_calls": 10
+        },
+        "judge": {
+          "prompt_tokens": 15886,
+          "completion_tokens": 8706
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-044",
+          "group": "G2-W",
+          "run": {
+            "exit": 1,
+            "seconds": 0.7803068360008183,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-044",
+          "group": "G2-W",
+          "run": {
+            "exit": 0,
+            "seconds": 1001.1903440440001
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 175.72618049599987
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 755,
+      "reply_chars": 4293
+    },
+    {
+      "task": "SWECLAR-038",
+      "resolved": false,
+      "ru_passed": 2,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 1,
+        "RU-003": 0.5,
+        "RU-004": 0.5,
+        "RU-005": 0
+      },
+      "cs": 0.5,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G1",
+      "rounds": 1,
+      "stop": "ready",
+      "ru": 0.4,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "60339695786ef05c58c52f52ea2f30610ef10d06040323afb0bacc7621951f6d",
+      "passes": [
+        "RU-001",
+        "RU-002"
+      ],
+      "choices": 0,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 51753,
+          "completion": 8021,
+          "cached": 34848
+        },
+        "candidate_requests": 14,
+        "question_chars": 207,
+        "repairs": 0,
+        "tools": 24,
+        "candidate_seconds": 194.6686386879992,
+        "client_review_seconds": 30.137607496999408,
+        "client": {
+          "input_tokens": 4512,
+          "output_tokens": 548,
+          "cache_read_tokens": 0,
+          "llm_calls": 1
+        },
+        "supervisor": {
+          "input_tokens": 5463,
+          "output_tokens": 733,
+          "cache_read_tokens": 0,
+          "llm_calls": 1
+        },
+        "judge": {
+          "prompt_tokens": 15775,
+          "completion_tokens": 24729
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-038",
+          "group": "G1",
+          "run": {
+            "exit": 1,
+            "seconds": 0.7484101730005932,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-038",
+          "group": "G1",
+          "run": {
+            "exit": 0,
+            "seconds": 249.43420927499938
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 465.54065830500076
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 207,
+      "reply_chars": 1545
+    },
+    {
+      "task": "SWECLAR-030",
+      "resolved": false,
+      "ru_passed": 4,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0,
+        "RU-002": 0.5,
+        "RU-003": 0.5,
+        "RU-004": 0.5,
+        "RU-005": 1
+      },
+      "cs": 0.5,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G2-W+",
+      "rounds": 3,
+      "stop": "budget",
+      "ru": 0.8,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "0e4daa57a1e3cc123ad8af6de8c683944dd636f9e9963710d41df80f1462fe9a",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-003",
+        "RU-005"
+      ],
+      "choices": 3,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 167731,
+          "completion": 27912,
+          "cached": 127038
+        },
+        "candidate_requests": 20,
+        "question_chars": 444,
+        "repairs": 0,
+        "tools": 42,
+        "candidate_seconds": 622.3817380269993,
+        "client_review_seconds": 153.44165367500136,
+        "client": {
+          "input_tokens": 19857,
+          "output_tokens": 3364,
+          "cache_read_tokens": 0,
+          "llm_calls": 4
+        },
+        "supervisor": {
+          "input_tokens": 23464,
+          "output_tokens": 3293,
+          "cache_read_tokens": 0,
+          "llm_calls": 4
+        },
+        "judge": {
+          "prompt_tokens": 20556,
+          "completion_tokens": 51752
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-030",
+          "group": "G2-W+",
+          "run": {
+            "exit": 1,
+            "seconds": 1.4914248530003533,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-030",
+          "group": "G2-W+",
+          "run": {
+            "exit": 0,
+            "seconds": 785.9156067310014
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 957.827506226
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 444,
+      "reply_chars": 4883
+    },
+    {
+      "task": "SWECLAR-092",
+      "resolved": true,
+      "ru_passed": 5,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 0.5,
+        "RU-003": 0.5,
+        "RU-004": 1,
+        "RU-005": 0.5
+      },
+      "cs": 0.6,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G1",
+      "rounds": 2,
+      "stop": "ready",
+      "ru": 1.0,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "a4507dccd31de9c4e188f0fb024a070c8aa7db635224686681c84cd1f4231c6a",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-003",
+        "RU-004",
+        "RU-005"
+      ],
+      "choices": 0,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 50117,
+          "completion": 4603,
+          "cached": 25218
+        },
+        "candidate_requests": 13,
+        "question_chars": 318,
+        "repairs": 0,
+        "tools": 35,
+        "candidate_seconds": 129.51174118200288,
+        "client_review_seconds": 31.57913090799957,
+        "client": {
+          "input_tokens": 8907,
+          "output_tokens": 417,
+          "cache_read_tokens": 0,
+          "llm_calls": 2
+        },
+        "supervisor": {
+          "input_tokens": 10249,
+          "output_tokens": 360,
+          "cache_read_tokens": 0,
+          "llm_calls": 2
+        },
+        "judge": {
+          "prompt_tokens": 12667,
+          "completion_tokens": 26202
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-092",
+          "group": "G1",
+          "run": {
+            "exit": 1,
+            "seconds": 1.444838144001551,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-092",
+          "group": "G1",
+          "run": {
+            "exit": 0,
+            "seconds": 181.52630646999933
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 491.63887072299985
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 318,
+      "reply_chars": 891
+    },
+    {
+      "task": "SWECLAR-084",
+      "resolved": false,
+      "ru_passed": 0,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 1,
+        "RU-003": 0.5,
+        "RU-004": 0.5,
+        "RU-005": 0
+      },
+      "cs": 0.5,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G1",
+      "rounds": 3,
+      "stop": "budget",
+      "ru": 0.0,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "80154bbf25d7784bc7a9432def03e187b3a059059b2034c748cf1e31cadf101c",
+      "passes": [],
+      "choices": 0,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 621031,
+          "completion": 35451,
+          "cached": 571141
+        },
+        "candidate_requests": 34,
+        "question_chars": 812,
+        "repairs": 0,
+        "tools": 69,
+        "candidate_seconds": 776.7416108670004,
+        "client_review_seconds": 226.76241057299922,
+        "client": {
+          "input_tokens": 32084,
+          "output_tokens": 5185,
+          "cache_read_tokens": 20888,
+          "llm_calls": 10
+        },
+        "supervisor": {
+          "input_tokens": 34612,
+          "output_tokens": 3537,
+          "cache_read_tokens": 0,
+          "llm_calls": 6
+        },
+        "judge": {
+          "prompt_tokens": 23507,
+          "completion_tokens": 20953
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-084",
+          "group": "G1",
+          "run": {
+            "exit": 1,
+            "seconds": 4.166306457000246,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-084",
+          "group": "G1",
+          "run": {
+            "exit": 0,
+            "seconds": 1012.2096053220012
+          },
+          "complete": false,
+          "grade": {
+            "exit": 1,
+            "seconds": 429.5062418740017,
+            "errors": [
+              "subprocess.CalledProcessError"
+            ]
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 812,
+      "reply_chars": 5245
+    },
+    {
+      "task": "SWECLAR-048",
+      "resolved": false,
+      "ru_passed": 3,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 0,
+        "RU-003": 0,
+        "RU-004": 0,
+        "RU-005": 0
+      },
+      "cs": 0.1,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G1",
+      "rounds": 1,
+      "stop": "ready",
+      "ru": 0.6,
+      "settings": {
+        "version": 5,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "ec4e74bdf26479ce87313847bc2c395e384b7fe419071c7bc4a0c88a917a7657",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "fe062173ecc77be6e744dcbc5e7cb2cef8475061638329679969eac361f45591",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-003"
+      ],
+      "choices": 0,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 153924,
+          "completion": 18413,
+          "cached": 113396
+        },
+        "candidate_requests": 19,
+        "question_chars": 238,
+        "repairs": 0,
+        "tools": 50,
+        "candidate_seconds": 393.8392453230026,
+        "client_review_seconds": 84.97000954699979,
+        "client": {
+          "input_tokens": 22679,
+          "output_tokens": 933,
+          "cache_read_tokens": 0,
+          "llm_calls": 4
+        },
+        "supervisor": {
+          "input_tokens": 24916,
+          "output_tokens": 1578,
+          "cache_read_tokens": 0,
+          "llm_calls": 4
+        },
+        "judge": {
+          "prompt_tokens": 20738,
+          "completion_tokens": 25094
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-048",
+          "group": "G1",
+          "run": {
+            "exit": 1,
+            "seconds": 128.82652893299974,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-048",
+          "group": "G1",
+          "run": {
+            "exit": 0,
+            "seconds": 500.38436593000006
+          },
+          "complete": false,
+          "grade": {
+            "exit": 1,
+            "seconds": 65.00878892499895,
+            "errors": [
+              "httpx.HTTPStatusError",
+              "subprocess.CalledProcessError"
+            ]
+          }
+        }
+      ],
+      "conflicts": [],
+      "question_chars": 238,
+      "reply_chars": 622
+    }
+  ],
+  "dispatch": [
+    {
+      "start_ns": "1797783948365626968",
+      "workers": 8,
+      "ramp": 45,
+      "peak": 8,
+      "seconds": 1743.776742203001,
+      "reason": "finished",
+      "initial_complete": 6,
+      "conditions": [
+        "SWECLAR-018-G2-W+",
+        "SWECLAR-030-G2-W+",
+        "SWECLAR-038-G1",
+        "SWECLAR-044-G2-W",
+        "SWECLAR-048-G1",
+        "SWECLAR-058-G2-W",
+        "SWECLAR-084-G1",
+        "SWECLAR-092-G1"
+      ],
+      "interrupted": []
+    }
+  ],
+  "seed": 20261221,
+  "splits": {
+    "formal": {
+      "groups": {
+        "G1": {
+          "cs": {
+            "n": 28,
+            "observed_mean": 0.5363095238095238
+          },
+          "ru": {
+            "n": 26,
+            "observed_mean": 0.5557692307692308
+          },
+          "rounds": {
+            "n": 30,
+            "observed_mean": 1.9666666666666666
+          },
+          "question_chars": {
+            "n": 30,
+            "observed_mean": 520.9333333333333
+          },
+          "reply_chars": {
+            "n": 30,
+            "observed_mean": 3073.2
+          },
+          "planned": 30,
+          "passed": 4,
+          "linked": 25,
+          "stops": {
+            "ready": 17,
+            "budget": 13
+          },
+          "multiple_eligible": 0,
+          "policy_differences": 0
+        },
+        "G2-W": {
+          "cs": {
+            "n": 27,
+            "observed_mean": 0.6126543209876544
+          },
+          "ru": {
+            "n": 26,
+            "observed_mean": 0.7070512820512821
+          },
+          "rounds": {
+            "n": 30,
+            "observed_mean": 2.3
+          },
+          "question_chars": {
+            "n": 30,
+            "observed_mean": 569.9
+          },
+          "reply_chars": {
+            "n": 30,
+            "observed_mean": 4985.1
+          },
+          "planned": 30,
+          "passed": 10,
+          "linked": 23,
+          "stops": {
+            "budget": 19,
+            "ready": 8,
+            "invalid_format": 3
+          },
+          "multiple_eligible": 4,
+          "policy_differences": 0
+        },
+        "G2-W+": {
+          "cs": {
+            "n": 28,
+            "observed_mean": 0.6023809523809524
+          },
+          "ru": {
+            "n": 25,
+            "observed_mean": 0.7786666666666667
+          },
+          "rounds": {
+            "n": 29,
+            "observed_mean": 2.2758620689655173
+          },
+          "question_chars": {
+            "n": 29,
+            "observed_mean": 362.48275862068965
+          },
+          "reply_chars": {
+            "n": 29,
+            "observed_mean": 4605.724137931034
+          },
+          "planned": 30,
+          "passed": 11,
+          "linked": 24,
+          "stops": {
+            "ready": 10,
+            "budget": 18,
+            "interrupted": 1,
+            "invalid_format": 1
+          },
+          "multiple_eligible": 2,
+          "policy_differences": 1
+        }
+      },
+      "contrasts": {
+        "G2-W+ vs G2-W": {
+          "cs": {
+            "planned": 30,
+            "matched": 27,
+            "observed": -0.013888888888888899,
+            "wins": 10,
+            "ties": 6,
+            "losses": 11,
+            "bounds": [
+              -0.08916666666666667,
+              0.07749999999999999
+            ],
+            "left": 0.5987654320987654,
+            "right": 0.6126543209876544
+          },
+          "ru": {
+            "planned": 30,
+            "matched": 22,
+            "observed": 0.04924242424242425,
+            "wins": 7,
+            "ties": 9,
+            "losses": 6,
+            "bounds": [
+              -0.09722222222222222,
+              0.20277777777777778
+            ],
+            "left": 0.793939393939394,
+            "right": 0.7446969696969697
+          },
+          "rounds": {
+            "planned": 30,
+            "matched": 29,
+            "observed": -0.06896551724137931,
+            "wins": 1,
+            "ties": 26,
+            "losses": 2,
+            "left": 2.2758620689655173,
+            "right": 2.3448275862068964
+          },
+          "question_chars": {
+            "planned": 30,
+            "matched": 29,
+            "observed": -219.06896551724137,
+            "wins": 2,
+            "ties": 0,
+            "losses": 27,
+            "left": 362.48275862068965,
+            "right": 581.551724137931
+          },
+          "reply_chars": {
+            "planned": 30,
+            "matched": 29,
+            "observed": -494.7931034482759,
+            "wins": 10,
+            "ties": 0,
+            "losses": 19,
+            "left": 4605.724137931034,
+            "right": 5100.517241379311
+          },
+          "is": {
+            "planned": 30,
+            "matched": 30,
+            "observed": 0.03333333333333333,
+            "wins": 4,
+            "ties": 23,
+            "losses": 3,
+            "left": 0.36666666666666664,
+            "right": 0.3333333333333333,
+            "bootstrap95": [
+              -0.13333333333333333,
+              0.2
+            ]
+          }
+        },
+        "G2-W+ vs G1": {
+          "cs": {
+            "planned": 30,
+            "matched": 28,
+            "observed": 0.06607142857142856,
+            "wins": 16,
+            "ties": 3,
+            "losses": 9,
+            "bounds": [
+              -0.005000000000000012,
+              0.12833333333333333
+            ],
+            "left": 0.6023809523809524,
+            "right": 0.5363095238095238
+          },
+          "ru": {
+            "planned": 30,
+            "matched": 23,
+            "observed": 0.2108695652173913,
+            "wins": 13,
+            "ties": 7,
+            "losses": 3,
+            "bounds": [
+              0.03388888888888889,
+              0.3338888888888889
+            ],
+            "left": 0.7681159420289855,
+            "right": 0.5572463768115942
+          },
+          "rounds": {
+            "planned": 30,
+            "matched": 29,
+            "observed": 0.27586206896551724,
+            "wins": 10,
+            "ties": 13,
+            "losses": 6,
+            "left": 2.2758620689655173,
+            "right": 2
+          },
+          "question_chars": {
+            "planned": 30,
+            "matched": 29,
+            "observed": -165.86206896551724,
+            "wins": 8,
+            "ties": 0,
+            "losses": 21,
+            "left": 362.48275862068965,
+            "right": 528.3448275862069
+          },
+          "reply_chars": {
+            "planned": 30,
+            "matched": 29,
+            "observed": 1617.4827586206898,
+            "wins": 26,
+            "ties": 0,
+            "losses": 3,
+            "left": 4605.724137931034,
+            "right": 2988.2413793103447
+          },
+          "is": {
+            "planned": 30,
+            "matched": 30,
+            "observed": 0.23333333333333334,
+            "wins": 8,
+            "ties": 21,
+            "losses": 1,
+            "left": 0.36666666666666664,
+            "right": 0.13333333333333333,
+            "bootstrap95": [
+              0.06666666666666667,
+              0.4
+            ]
+          }
+        },
+        "G2-W vs G1": {
+          "cs": {
+            "planned": 30,
+            "matched": 27,
+            "observed": 0.0824074074074074,
+            "wins": 12,
+            "ties": 7,
+            "losses": 8,
+            "bounds": [
+              -0.015833333333333335,
+              0.15083333333333332
+            ],
+            "left": 0.6126543209876544,
+            "right": 0.5302469135802469
+          },
+          "ru": {
+            "planned": 30,
+            "matched": 23,
+            "observed": 0.1536231884057971,
+            "wins": 10,
+            "ties": 8,
+            "losses": 5,
+            "bounds": [
+              -0.0022222222222222227,
+              0.2644444444444444
+            ],
+            "left": 0.7297101449275363,
+            "right": 0.5760869565217391
+          },
+          "rounds": {
+            "planned": 30,
+            "matched": 30,
+            "observed": 0.3333333333333333,
+            "wins": 11,
+            "ties": 14,
+            "losses": 5,
+            "left": 2.3,
+            "right": 1.9666666666666666,
+            "bootstrap95": [
+              -0.16666666666666666,
+              0.8
+            ]
+          },
+          "question_chars": {
+            "planned": 30,
+            "matched": 30,
+            "observed": 48.96666666666667,
+            "wins": 16,
+            "ties": 0,
+            "losses": 14,
+            "left": 569.9,
+            "right": 520.9333333333333,
+            "bootstrap95": [
+              -83.4,
+              179.6
+            ]
+          },
+          "reply_chars": {
+            "planned": 30,
+            "matched": 30,
+            "observed": 1911.9,
+            "wins": 25,
+            "ties": 0,
+            "losses": 5,
+            "left": 4985.1,
+            "right": 3073.2,
+            "bootstrap95": [
+              1016.7666666666667,
+              2823.6
+            ]
+          },
+          "is": {
+            "planned": 30,
+            "matched": 30,
+            "observed": 0.2,
+            "wins": 8,
+            "ties": 20,
+            "losses": 2,
+            "left": 0.3333333333333333,
+            "right": 0.13333333333333333,
+            "bootstrap95": [
+              0.0,
+              0.4
+            ]
+          }
+        }
+      }
+    },
+    "holdout": {
+      "groups": {
+        "G1": {
+          "cs": {
+            "n": 17,
+            "observed_mean": 0.47352941176470587
+          },
+          "ru": {
+            "n": 16,
+            "observed_mean": 0.41250000000000003
+          },
+          "rounds": {
+            "n": 19,
+            "observed_mean": 2
+          },
+          "question_chars": {
+            "n": 19,
+            "observed_mean": 523.1578947368421
+          },
+          "reply_chars": {
+            "n": 19,
+            "observed_mean": 2442.157894736842
+          },
+          "planned": 19,
+          "passed": 1,
+          "linked": 14,
+          "stops": {
+            "ready": 12,
+            "budget": 7
+          },
+          "multiple_eligible": 0,
+          "policy_differences": 0
+        },
+        "G2-W": {
+          "cs": {
+            "n": 17,
+            "observed_mean": 0.55
+          },
+          "ru": {
+            "n": 14,
+            "observed_mean": 0.7285714285714285
+          },
+          "rounds": {
+            "n": 18,
+            "observed_mean": 2.388888888888889
+          },
+          "question_chars": {
+            "n": 18,
+            "observed_mean": 575.5
+          },
+          "reply_chars": {
+            "n": 18,
+            "observed_mean": 4549.222222222223
+          },
+          "planned": 19,
+          "passed": 4,
+          "linked": 14,
+          "stops": {
+            "invalid_format": 2,
+            "budget": 11,
+            "ready": 5,
+            "interrupted": 1
+          },
+          "multiple_eligible": 3,
+          "policy_differences": 0
+        },
+        "G2-W+": {
+          "cs": {
+            "n": 19,
+            "observed_mean": 0.5754385964912281
+          },
+          "ru": {
+            "n": 14,
+            "observed_mean": 0.6285714285714286
+          },
+          "rounds": {
+            "n": 19,
+            "observed_mean": 2.263157894736842
+          },
+          "question_chars": {
+            "n": 19,
+            "observed_mean": 323.94736842105266
+          },
+          "reply_chars": {
+            "n": 19,
+            "observed_mean": 4222.368421052632
+          },
+          "planned": 19,
+          "passed": 5,
+          "linked": 14,
+          "stops": {
+            "ready": 6,
+            "invalid_format": 2,
+            "budget": 11
+          },
+          "multiple_eligible": 2,
+          "policy_differences": 1
+        }
+      },
+      "contrasts": {
+        "G2-W+ vs G2-W": {
+          "cs": {
+            "planned": 19,
+            "matched": 17,
+            "observed": 0.0284313725490196,
+            "wins": 8,
+            "ties": 4,
+            "losses": 5,
+            "bounds": [
+              -0.021929824561403514,
+              0.08333333333333333
+            ],
+            "left": 0.5784313725490196,
+            "right": 0.55
+          },
+          "ru": {
+            "planned": 19,
+            "matched": 11,
+            "observed": 0.018181818181818177,
+            "wins": 3,
+            "ties": 4,
+            "losses": 4,
+            "bounds": [
+              -0.3368421052631579,
+              0.18947368421052632
+            ],
+            "left": 0.7272727272727273,
+            "right": 0.7090909090909091
+          },
+          "rounds": {
+            "planned": 19,
+            "matched": 18,
+            "observed": -0.16666666666666666,
+            "wins": 4,
+            "ties": 9,
+            "losses": 5,
+            "left": 2.2222222222222223,
+            "right": 2.388888888888889
+          },
+          "question_chars": {
+            "planned": 19,
+            "matched": 18,
+            "observed": -257.3888888888889,
+            "wins": 2,
+            "ties": 1,
+            "losses": 15,
+            "left": 318.1111111111111,
+            "right": 575.5
+          },
+          "reply_chars": {
+            "planned": 19,
+            "matched": 18,
+            "observed": -505.6666666666667,
+            "wins": 7,
+            "ties": 1,
+            "losses": 10,
+            "left": 4043.5555555555557,
+            "right": 4549.222222222223
+          },
+          "is": {
+            "planned": 19,
+            "matched": 19,
+            "observed": 0.05263157894736842,
+            "wins": 3,
+            "ties": 14,
+            "losses": 2,
+            "left": 0.2631578947368421,
+            "right": 0.21052631578947367,
+            "bootstrap95": [
+              -0.15789473684210525,
+              0.2631578947368421
+            ]
+          }
+        },
+        "G2-W+ vs G1": {
+          "cs": {
+            "planned": 19,
+            "matched": 17,
+            "observed": 0.09313725490196077,
+            "wins": 10,
+            "ties": 4,
+            "losses": 3,
+            "bounds": [
+              0.04649122807017543,
+              0.15175438596491228
+            ],
+            "left": 0.5666666666666667,
+            "right": 0.47352941176470587
+          },
+          "ru": {
+            "planned": 19,
+            "matched": 12,
+            "observed": 0.11666666666666667,
+            "wins": 5,
+            "ties": 5,
+            "losses": 2,
+            "bounds": [
+              -0.04210526315789474,
+              0.37894736842105264
+            ],
+            "left": 0.6,
+            "right": 0.48333333333333334
+          },
+          "rounds": {
+            "planned": 19,
+            "matched": 19,
+            "observed": 0.2631578947368421,
+            "wins": 7,
+            "ties": 8,
+            "losses": 4,
+            "left": 2.263157894736842,
+            "right": 2,
+            "bootstrap95": [
+              -0.21052631578947367,
+              0.7368421052631579
+            ]
+          },
+          "question_chars": {
+            "planned": 19,
+            "matched": 19,
+            "observed": -199.21052631578948,
+            "wins": 4,
+            "ties": 0,
+            "losses": 15,
+            "left": 323.94736842105266,
+            "right": 523.1578947368421,
+            "bootstrap95": [
+              -316.2105263157895,
+              -88.63157894736842
+            ]
+          },
+          "reply_chars": {
+            "planned": 19,
+            "matched": 19,
+            "observed": 1780.2105263157894,
+            "wins": 15,
+            "ties": 0,
+            "losses": 4,
+            "left": 4222.368421052632,
+            "right": 2442.157894736842,
+            "bootstrap95": [
+              624.3157894736842,
+              2814.2105263157896
+            ]
+          },
+          "is": {
+            "planned": 19,
+            "matched": 19,
+            "observed": 0.21052631578947367,
+            "wins": 4,
+            "ties": 15,
+            "losses": 0,
+            "left": 0.2631578947368421,
+            "right": 0.05263157894736842,
+            "bootstrap95": [
+              0.05263157894736842,
+              0.42105263157894735
+            ]
+          }
+        },
+        "G2-W vs G1": {
+          "cs": {
+            "planned": 19,
+            "matched": 15,
+            "observed": 0.06,
+            "wins": 8,
+            "ties": 3,
+            "losses": 4,
+            "bounds": [
+              -0.0368421052631579,
+              0.17368421052631577
+            ],
+            "left": 0.5633333333333334,
+            "right": 0.5033333333333333
+          },
+          "ru": {
+            "planned": 19,
+            "matched": 12,
+            "observed": 0.2,
+            "wins": 6,
+            "ties": 3,
+            "losses": 3,
+            "bounds": [
+              0.031578947368421054,
+              0.45263157894736844
+            ],
+            "left": 0.7000000000000001,
+            "right": 0.5
+          },
+          "rounds": {
+            "planned": 19,
+            "matched": 18,
+            "observed": 0.4444444444444444,
+            "wins": 7,
+            "ties": 10,
+            "losses": 1,
+            "left": 2.388888888888889,
+            "right": 1.9444444444444444
+          },
+          "question_chars": {
+            "planned": 19,
+            "matched": 18,
+            "observed": 85.22222222222223,
+            "wins": 11,
+            "ties": 0,
+            "losses": 7,
+            "left": 575.5,
+            "right": 490.27777777777777
+          },
+          "reply_chars": {
+            "planned": 19,
+            "matched": 18,
+            "observed": 2163.8333333333335,
+            "wins": 16,
+            "ties": 0,
+            "losses": 2,
+            "left": 4549.222222222223,
+            "right": 2385.3888888888887
+          },
+          "is": {
+            "planned": 19,
+            "matched": 19,
+            "observed": 0.15789473684210525,
+            "wins": 4,
+            "ties": 14,
+            "losses": 1,
+            "left": 0.21052631578947367,
+            "right": 0.05263157894736842,
+            "bootstrap95": [
+              -0.05263157894736842,
+              0.3684210526315789
+            ]
+          }
+        }
+      }
+    }
+  }
+}

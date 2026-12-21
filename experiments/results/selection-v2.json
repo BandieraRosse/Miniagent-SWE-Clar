@@ -1,0 +1,76 @@
+{
+  "rows": [
+    {
+      "task": "SWECLAR-015",
+      "candidates": 3,
+      "repaired": false,
+      "requests": 2,
+      "usage": {
+        "prompt": 11045,
+        "completion": 2759,
+        "cached": 6434,
+        "reasoning": 2115
+      },
+      "multiple_eligible": 1,
+      "policy_differences": 0
+    },
+    {
+      "task": "SWECLAR-039",
+      "candidates": 3,
+      "repaired": false,
+      "requests": 2,
+      "usage": {
+        "prompt": 11244,
+        "completion": 2073,
+        "cached": 6416,
+        "reasoning": 1446
+      },
+      "multiple_eligible": 1,
+      "policy_differences": 1
+    },
+    {
+      "task": "SWECLAR-097",
+      "candidates": 3,
+      "repaired": false,
+      "requests": 3,
+      "usage": {
+        "prompt": 13814,
+        "completion": 1593,
+        "cached": 9898,
+        "reasoning": 853
+      },
+      "multiple_eligible": 1,
+      "policy_differences": 0
+    },
+    {
+      "task": "SWECLAR-054",
+      "candidates": 3,
+      "repaired": false,
+      "requests": 2,
+      "usage": {
+        "prompt": 8631,
+        "completion": 1187,
+        "cached": 6432,
+        "reasoning": 555
+      },
+      "multiple_eligible": 1,
+      "policy_differences": 1
+    },
+    {
+      "task": "SWECLAR-014",
+      "candidates": 2,
+      "repaired": false,
+      "requests": 2,
+      "usage": {
+        "prompt": 14005,
+        "completion": 1820,
+        "cached": 6464,
+        "reasoning": 1268
+      },
+      "multiple_eligible": 1,
+      "policy_differences": 0
+    }
+  ],
+  "model": "gpt-5.6-luna",
+  "prompt_sha256": "8fee845e7379dd540df525bf61c97926c452eed812564945358f3bb8d0edd2c4"
+}

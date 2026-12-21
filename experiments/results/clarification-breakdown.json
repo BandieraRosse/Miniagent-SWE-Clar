@@ -1,0 +1,212 @@
+{
+  "exploratory": true,
+  "seed": 20261219,
+  "main": {
+    "tasks": [
+      "SWECLAR-008",
+      "SWECLAR-053",
+      "SWECLAR-081",
+      "SWECLAR-038",
+      "SWECLAR-004",
+      "SWECLAR-048",
+      "SWECLAR-017",
+      "SWECLAR-003",
+      "SWECLAR-098",
+      "SWECLAR-043",
+      "SWECLAR-035",
+      "SWECLAR-100",
+      "SWECLAR-009",
+      "SWECLAR-042",
+      "SWECLAR-068",
+      "SWECLAR-021",
+      "SWECLAR-072",
+      "SWECLAR-034",
+      "SWECLAR-084",
+      "SWECLAR-020",
+      "SWECLAR-030",
+      "SWECLAR-052",
+      "SWECLAR-049",
+      "SWECLAR-076",
+      "SWECLAR-088",
+      "SWECLAR-018"
+    ],
+    "units": 133,
+    "at_least_partial": {
+      "G1": 0.8012820512820513,
+      "G2": 0.8576923076923078,
+      "difference": {
+        "mean": 0.056410256410256404,
+        "positive": 7,
+        "negative": 4,
+        "bootstrap95": [
+          -0.04230769230769231,
+          0.15128205128205127
+        ],
+        "ties": 15
+      }
+    },
+    "full": {
+      "G1": 0.27692307692307694,
+      "G2": 0.18525641025641026,
+      "difference": {
+        "mean": -0.09166666666666667,
+        "positive": 5,
+        "negative": 11,
+        "bootstrap95": [
+          -0.19679487179487182,
+          0.010256410256410256
+        ],
+        "ties": 10
+      }
+    },
+    "cs": {
+      "G1": 0.5391025641025641,
+      "G2": 0.521474358974359,
+      "difference": {
+        "mean": -0.017628205128205128,
+        "positive": 10,
+        "negative": 10,
+        "bootstrap95": [
+          -0.10993589743589743,
+          0.06730769230769232
+        ],
+        "ties": 6
+      }
+    }
+  },
+  "interaction": {
+    "tasks": [
+      "SWECLAR-008",
+      "SWECLAR-053",
+      "SWECLAR-081",
+      "SWECLAR-038",
+      "SWECLAR-004",
+      "SWECLAR-048",
+      "SWECLAR-017",
+      "SWECLAR-003",
+      "SWECLAR-098",
+      "SWECLAR-045",
+      "SWECLAR-043",
+      "SWECLAR-035",
+      "SWECLAR-100",
+      "SWECLAR-009",
+      "SWECLAR-042",
+      "SWECLAR-068",
+      "SWECLAR-021",
+      "SWECLAR-072",
+      "SWECLAR-034",
+      "SWECLAR-084",
+      "SWECLAR-020",
+      "SWECLAR-030",
+      "SWECLAR-052",
+      "SWECLAR-049",
+      "SWECLAR-076",
+      "SWECLAR-088",
+      "SWECLAR-086",
+      "SWECLAR-018"
+    ],
+    "question_chars": {
+      "G1": 599.3928571428571,
+      "G2": 466.2857142857143,
+      "difference": {
+        "mean": -133.10714285714286,
+        "positive": 8,
+        "negative": 20,
+        "bootstrap95": [
+          -214.07142857142858,
+          -51.5
+        ],
+        "ties": 0
+      }
+    },
+    "turns": {
+      "G1": 2.357142857142857,
+      "G2": 2.7857142857142856,
+      "difference": {
+        "mean": 0.42857142857142855,
+        "positive": 12,
+        "negative": 2,
+        "bootstrap95": [
+          0.10714285714285714,
+          0.75
+        ],
+        "ties": 14
+      }
+    }
+  },
+  "sensitivity": {
+    "tasks": [
+      "SWECLAR-008",
+      "SWECLAR-053",
+      "SWECLAR-081",
+      "SWECLAR-038",
+      "SWECLAR-004",
+      "SWECLAR-048",
+      "SWECLAR-017",
+      "SWECLAR-073",
+      "SWECLAR-003",
+      "SWECLAR-098",
+      "SWECLAR-089",
+      "SWECLAR-043",
+      "SWECLAR-035",
+      "SWECLAR-100",
+      "SWECLAR-009",
+      "SWECLAR-042",
+      "SWECLAR-068",
+      "SWECLAR-021",
+      "SWECLAR-072",
+      "SWECLAR-034",
+      "SWECLAR-084",
+      "SWECLAR-020",
+      "SWECLAR-030",
+      "SWECLAR-052",
+      "SWECLAR-049",
+      "SWECLAR-076",
+      "SWECLAR-088",
+      "SWECLAR-018"
+    ],
+    "units": 143,
+    "at_least_partial": {
+      "G1": 0.8154761904761905,
+      "G2": 0.8678571428571429,
+      "difference": {
+        "mean": 0.052380952380952375,
+        "positive": 7,
+        "negative": 4,
+        "bootstrap95": [
+          -0.0369047619047619,
+          0.14285714285714285
+        ],
+        "ties": 17
+      }
+    },
+    "full": {
+      "G1": 0.27142857142857146,
+      "G2": 0.17202380952380952,
+      "difference": {
+        "mean": -0.09940476190476191,
+        "positive": 5,
+        "negative": 12,
+        "bootstrap95": [
+          -0.2035714285714286,
+          -0.0017857142857142932
+        ],
+        "ties": 11
+      }
+    },
+    "cs": {
+      "G1": 0.5434523809523809,
+      "G2": 0.5199404761904762,
+      "difference": {
+        "mean": -0.02351190476190476,
+        "positive": 10,
+        "negative": 11,
+        "bootstrap95": [
+          -0.11071428571428572,
+          0.05714285714285715
+        ],
+        "ties": 7
+      }
+    }
+  }
+}

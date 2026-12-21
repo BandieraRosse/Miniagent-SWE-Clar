@@ -1,0 +1,414 @@
+{
+  "protocol": 4,
+  "split": "holdout",
+  "counts": {
+    "revisited": 29,
+    "deferred_core": 18,
+    "promoted": 15,
+    "switched": 0,
+    "turns": 52,
+    "promoted_with_choice": 9
+  },
+  "by_task": {
+    "SWECLAR-070": [
+      {
+        "eligible": 2,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-066": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-065": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-028": [
+      {
+        "eligible": 2,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-060": [
+      {
+        "eligible": 1,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ],
+    "SWECLAR-069": [
+      {
+        "eligible": 1,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-067": [
+      {
+        "eligible": 1,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ],
+    "SWECLAR-092": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-026": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-047": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-071": [
+      {
+        "eligible": 2,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-078": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 3,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ],
+    "SWECLAR-046": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ],
+    "SWECLAR-058": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ],
+    "SWECLAR-064": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ],
+    "SWECLAR-044": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ],
+    "SWECLAR-083": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      }
+    ],
+    "SWECLAR-033": [
+      {
+        "eligible": 3,
+        "revisited": false,
+        "deferred_core": false,
+        "promoted": false,
+        "switched": false
+      },
+      {
+        "eligible": 2,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      },
+      {
+        "eligible": 1,
+        "revisited": true,
+        "deferred_core": true,
+        "promoted": true,
+        "switched": false
+      }
+    ]
+  }
+}

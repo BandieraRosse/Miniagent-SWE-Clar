@@ -1,0 +1,442 @@
+"""Interactive slash commands. Application owns session transitions."""
+from . import images, management, profiles
+from .capture import capture
+from .capabilities import capability_status
+from .config import key_path, user_directory, write_private
+from .input import MenuBack
+from .panels import Panel, TITLES
+from .session_picker import SessionPicker
+from .settings import edit_key, select_source
+from .ui import HELP
+
+
+def skill_errors(ui, skills):
+    for entry in skills.errors:
+        ui.notice(f"跳过无法读取或格式无效的 Skill {entry}")
+
+
+def show_skills(ui, skills):
+    for scope in ("system", "workspace", "global"):
+        for name, description, implicit, source in skills.list(scope):
+            flag = "" if implicit and skills.auto else " [仅显式]"
+            ui.print(f"${source}:{name}{flag}  {description}")
+    if not skills.entries:
+        ui.print("没有发现可用的 Skill。")
+
+
+def permissions(ui, argument):
+    if not argument:
+        argument = ui.choose(f"权限 · 当前 {ui.approval}", [
+            ("ask", "ask — 每次文件修改和命令执行前确认"),
+            ("trust", "trust — 信任当前项目会话（Shell 使用当前用户权限）"),
+            ("read-only", "read-only — 仅允许读取，不执行命令或修改文件"),
+        ])
+        if not argument:
+            return
+    if argument == 'rules':
+        ui.print('\n\n'.join(detail for _, detail in sorted(ui.approval_rules)) or '没有记住的命令。')
+        return
+    if argument == 'reset':
+        ui.approval_rules.clear()
+        ui.notice('已清除本会话记住的命令。')
+        return
+    if argument not in {"ask", "trust", "read-only"}:
+        raise ValueError("用法：/permissions ask|trust|read-only|rules|reset")
+    ui.approval = argument
+    ui.notice(f"权限模式: {argument}")
+
+
+def search(app, argument):
+    if argument not in ("", "on", "off", "auto", "native", "bing", "exa"):
+        raise ValueError("用法：/search [auto|native|bing|exa|off]")
+    if argument == "exa" and not app.exa_key:
+        raise ValueError("请先在 /settings 配置 Exa 密钥。")
+    if argument:
+        enabled = argument != "off"
+        mode = "auto" if argument in ("on", "off") else argument
+        app.preferences.save_search(enabled, mode)
+        app.args.search = app.agent.tools.search_enabled = enabled
+        app.set_mode(search_mode=mode)
+    modes = {"auto": "自动（优先厂商搜索，回退 Bing）", "native": "厂商搜索", "bing": "Bing", "exa": "Exa"}
+    status = f"联网已开启 · {modes.get(app.config.search_mode, '自动')}" if app.args.search else "联网已关闭"
+    app.ui.notice(status + (" · 已保存" if argument else ""))
+
+
+def mode_command(app, command, argument):
+    key = "api_mode" if command == "/api" else "thinking_display"
+    if argument:
+        app.set_mode(**{key: argument})
+    value = getattr(app.config, key)
+    if command == "/api":
+        protocol = "Responses" if app.agent.client.config.uses_responses else "Chat Completions"
+        app.ui.notice(f"API · {value} · {protocol}")
+    else:
+        app.ui.notice(f"思考显示 · {value}")
+
+
+def terminal_settings(app):
+    ui = app.ui
+    key = None
+    while True:
+        key = ui.choose("终端设置", [("idle_timeout", "断连后退出（分钟）"), ("heartbeat", "SSH 心跳（秒）"),
+                                    ("disconnect", "终端挂断时")], default=key, back=True)
+        if not key:
+            return
+        try:
+            value = _terminal_value(ui, key)
+            break
+        except MenuBack:
+            continue
+    if value is not None:
+        app.preferences.save_terminal(key, value)
+        ui.notice("终端偏好已保存，下次启动生效。")
+
+
+def _terminal_value(ui, key):
+    if key == "disconnect":
+        return ui.choose("断开策略", [("save", "保存并中断"), ("background", "允许时继续后台运行"),
+                                      ("exit", "停止并退出")], back=True)
+    text = ui.ask("请输入整数，0 关闭", back=True).strip()
+    if not text.isdecimal():
+        raise ValueError("请输入非负整数。")
+    return int(text)
+
+
+def settings(app, command, argument):
+    if command == "/provider":
+        return _change_source(app, argument, back=False)
+    config = app.config
+    options = [
+        ("provider", "切换 API 来源 / 编辑网关地址"),
+        ("model", "切换模型"), ("credentials", "设置 API key（临时使用 / 长期保存）"),
+        ("location", "查看配置和密钥文件位置"),
+        ("exa", "设置 Exa 搜索密钥"), ("terminal", "心跳、断连超时与挂断策略"),
+    ]
+    action = None
+    while True:
+        action = app.ui.choose(f"设置 · {config.provider}/{config.model}", options, default=action)
+        try:
+            return _setting(app, action)
+        except MenuBack:
+            continue
+
+
+def _change_source(app, argument, *, back):
+    updated = select_source(app.ui, app.preferences, app.config, argument, back=back)
+    if updated:
+        app.preferences.save(updated)
+        app.new_session(provider=updated)
+
+
+def _setting(app, action):
+    ui, preferences, config = app.ui, app.preferences, app.config
+    if action == "model":
+        app.change_model("", back=True)
+    elif action == "provider":
+        _change_source(app, "", back=True)
+    elif action == "credentials":
+        app.connect(edit=True)
+        preferences.save(config)
+        ui.notice("凭据已就绪。")
+    elif action == "exa":
+        key, save = edit_key(ui, app.redact, "Exa API key")
+        app.agent.fixed = profiles.fixed(app)
+        app.exa_key = app.agent.tools.exa_key = key
+        if save:
+            write_private(user_directory() / "keys" / "exa.key", key + "\n")
+        search(app, "")
+    elif action == "terminal":
+        terminal_settings(app)
+    elif action == "location":
+        ui.print(f"用户配置: {preferences.path}\n当前 API key: {key_path(config)}")
+
+
+def status_rows(app):
+    ui, workspace, config, args = app.ui, app.workspace, app.config, app.args
+    session, agent = app.session, app.agent
+    protocol = "Responses" if agent.client.config.uses_responses else "Chat Completions"
+    detail = f"{protocol} · 思考 {config.reasoning_effort} · 显示 {config.thinking_display}"
+    unit = "字符" if args.context_chars is not None else "tokens"
+    rows = [("模型", f"{config.provider}/{config.model}"), ("接口", detail),
+            ("目录", str(workspace)), ("权限", ui.approval)]
+    if profile := session.data.get("agent_profile"):
+        rows.append(("Agent", profile))
+    rows.extend([("能力", capability_status(agent, args.vision)), ("", ""),
+                 ("会话", session.data["id"]),
+                 ("状态", f"{session.data['status']} · {len(session.messages)} 条消息 · 保存{'开启' if session.enabled else '关闭'}"),
+                 ("窗口", f"{args.context_tokens:,} tokens · 输入预算 {agent.input_budget:,} {unit}"),
+                 ("输出上限", f"{config.max_tokens:,} tokens"), ("", "")])
+    rows.extend(zip(("估算", "用量", "压缩"), ui.statistics(include_compression=True).splitlines()))
+    return [(key, ui._safe(value)) for key, value in rows]
+
+
+def info_panel(app, command, argument):
+    panel = Panel(TITLES[command], app.ui._safe, tables=app.ui.editor is not None)
+    if command == "/status":
+        panel.status(status_rows(app))
+    elif command == "/help":
+        panel.print(HELP)
+    elif command in ("/usage", "/stats"):
+        show_usage(app, argument, panel)
+    elif command == "/jobs":
+        show_jobs(panel, app.processes.list_jobs())
+    elif command == "/logs":
+        panel.print("\n".join(app.session.recent_logs()) or "当前工作目录暂无压缩诊断记录。")
+    else:
+        app.skills.refresh()
+        skill_errors(panel, app.skills)
+        show_skills(panel, app.skills)
+    return panel
+
+
+def work(app, command, argument):
+    ui, agent = app.ui, app.agent
+    if command == "/continue":
+        if argument:
+            raise ValueError("用法：/continue（不接受参数）")
+        if not agent.can_continue:
+            raise ValueError("当前会话没有可继续的任务。")
+        app.run_task()
+    elif command == "/cancel":
+        if not argument or len(argument.split()) != 1:
+            raise ValueError("用法：/cancel JOB_ID")
+        ui.tool("cancel_command", {"job_id": argument})
+        ui.result(app.processes.cancel(argument, observe=False))
+    elif command == "/compact":
+        app.connect()
+        options = {"instructions": argument} if argument else {}
+        if not ui.run_action(lambda: agent.compact(force=True, **options), client=agent.client,
+                             processes=app.processes, allow_input=True):
+            ui.notice("当前没有需要压缩的较早上下文。")
+
+
+def show_jobs(ui, jobs):
+    if not jobs:
+        ui.notice("当前没有进程记录。")
+        return
+    rows = [("ID", "用途", "状态", "耗时", "命令")]
+    for job in jobs:
+        status = {"running": "运行中", "cancelled": "已取消", "timed_out": "超时"}.get(
+            job["status"], "已完成" if job["ok"] else "失败")
+        if job["exit_code"] is not None:
+            status += f' ({job["exit_code"]})'
+        rows.append((job["job_id"], job["purpose"], status, f'{job["elapsed"]:.1f}s', job["command"]))
+    if ui.editor is not None:
+        ui.table(rows)
+    else:
+        ui.print("\n".join("  ".join(row) for row in rows))
+
+
+def inspect_session(app, command, argument):
+    ui, session = app.ui, app.session
+    if command == "/save":
+        if not session.messages:
+            ui.notice("尚无对话，无需保存。")
+            return
+        session.save()
+        ui.notice(f"已保存 {session.path}" if session.enabled else "当前为 --no-save 模式，会话仅保存在内存。")
+    elif command in ("/api", "/thinking"):
+        mode_command(app, command, argument)
+    elif command == "/search":
+        search(app, argument)
+
+
+def show_workspaces(ui):
+    from .storage import home, workspaces
+    ui.notice(f"存储目录 {home()}")
+    for row in workspaces():
+        missing = "" if row["exists"] else "（目录已移除）"
+        ui.print(f"{row['count']:4}  {row['path']}{missing}")
+
+
+def image_command(app, argument):
+    if not argument or argument == "clear":
+        if argument:
+            app.pending_images.clear()
+        enabled = "可用" if images.supported(app.config, app.args.vision) else "未启用"
+        app.ui.notice(f"媒体输入{enabled}，待发送 {len(app.pending_images)} 个附件。")
+        return
+    images.require_images(app.config, app.args.vision)
+    if argument in ("paste", "screenshot"):
+        app.add_images([capture(argument)])
+    elif argument.startswith("#") and argument[1:].isdigit():
+        app.add_images(images.archived(app.session, int(argument[1:])))
+    else:
+        app.queue_files([argument.strip('"')])
+
+
+VIEW_COMMANDS = {"/exit", "/quit", "/view", "/takeover", "/resume", "/session", "/sessions", "/workspaces",
+                 "/status", "/logs", "/usage", "/stats", "/help", "/new", "/clear", "/manager"}
+
+
+def session_command(app, command, argument):
+    manager = app.manager
+    if command == "/resume" and argument:
+        app.load(argument)
+    elif command in ("/session", "/sessions", "/resume"):
+        SessionPicker(manager, argument).run()
+    elif command == "/manager":
+        manager.menu(argument)
+    elif command == "/view":
+        app.load(argument or "latest", view=True)
+    elif command in ("/takeover", "/detach"):
+        manager.handoff(command == "/detach")
+    elif command == "/rename":
+        manager.change(app.session.data["id"], title=argument)
+    elif command == "/archive":
+        manager.change(argument or app.session.data["id"], archived=True)
+    else:
+        return False
+    return True
+
+
+def dispatch(app, prompt):
+    """Return True only when the interactive loop should exit."""
+    parts = prompt.split(maxsplit=1)
+    command, argument = parts[0], parts[1].strip() if len(parts) == 2 else ""
+    if command == "/stats":  # Legacy spelling, deliberately absent from completion.
+        command = "/usage"
+    if command in {"/exit", "/quit"}:
+        app.session.flush()
+        return True
+    if command not in VIEW_COMMANDS:
+        app.session.require_control()
+    if session_command(app, command, argument):
+        return False
+    if not management.handle(app, command, argument):
+        local(app, command, argument)
+    return False
+
+
+def local(app, command, argument):
+    ui = app.ui
+    if command in {"/new", "/clear"}:
+        app.new_session(clear=command == "/clear")
+    elif command == "/workspaces":
+        show_workspaces(ui)
+    elif command in ("/media", "/image"):
+        image_command(app, argument)
+    elif command in {"/continue", "/cancel", "/compact"}:
+        work(app, command, argument)
+    elif command in TITLES:
+        panel = info_panel(app, command, argument)
+        if ui.editor is not None:
+            ui.show_panel(panel)
+        elif command == "/status":
+            ui._write([('', panel.text() + '\n\n')])
+        else:
+            ui.print(panel.text())
+    elif command in {"/save", "/search", "/api", "/thinking"}:
+        inspect_session(app, command, argument)
+    elif command in {"/permissions", "/approval"}:
+        permissions(ui, argument)
+    elif command in {"/settings", "/provider"}:
+        settings(app, command, argument)
+    elif command == "/model":
+        app.change_model(argument)
+    elif command == "/paste" and ui.editor:
+        ui.notice("增强输入支持 Alt+Enter/Ctrl+J 换行，也可直接粘贴多行。")
+    else:
+        ui.error("未知命令或参数；输入 /help 查看帮助。")
+
+
+def show_usage(app, argument, ui=None):
+    from . import usage
+    ui = ui or app.ui
+    if argument == "turns":
+        show_turn_statistics(ui, app.session)
+    elif argument == "audit":
+        ui.print("\n".join(usage.report(usage.summarize(app.session.data))))
+    elif argument == "budget":
+        ui.print("\n".join(usage.budget(app.agent)))
+    elif argument.split()[:1] == ["history"]:
+        parts = argument.split()[1:]
+        if parts and (len(parts) != 1 or not parts[0].isdecimal() or len(parts[0]) > 4 or not int(parts[0])):
+            ui.notice("用法：/usage history [1-9999 天，按会话最后更新时间]")
+            return
+        rows = usage.history(app.session, int(parts[0]) if parts else None)
+        ui.print("\n".join(usage.report(rows)))
+    else:
+        show_tool_statistics(ui, app.agent, argument)
+
+
+def show_turn_statistics(ui, session):
+    turns = session.data.get("turn_usage", {})
+    if not turns:
+        ui.notice("暂无逐轮用量。旧会话的累计用量无法拆分。")
+        return
+    ui.print("逐轮用量（按任务起始消息编号，仅含开始统计后收到的模型回复）")
+    rows = [("任务", "请求", "输入", "含缓存", "输出", "含推理")]
+    for key, row in sorted(turns.items(), key=lambda item: int(item[0])):
+        def count(field):
+            if field not in row:
+                return "未知"
+            return f"{row[field]:,}" + ("+未知" if row.get(field + "_missing") else "")
+
+        compact = f"（含压缩 {row['compactions']} 次）" if row.get("compactions") else ""
+        if ui.editor is not None:
+            rows.append((f"#{int(key)+1}", f"{row['requests']}{compact}", count("prompt"), count("cached"),
+                         count("completion"), count("reasoning")))
+            continue
+        ui.print(f"#{int(key) + 1}  请求 {row['requests']} 次{compact} | "
+                 f"输入 {count('prompt')}（含缓存 {count('cached')}） | "
+                 f"输出 {count('completion')}（含推理 {count('reasoning')}）")
+    if len(rows) > 1:
+        ui.table(rows)
+
+
+def show_tool_statistics(ui, agent, name):
+    totals = {}
+    automatic_polls = 0
+    repeats = {}
+    for call_id, call in agent.tool_statistics().items():
+        tool = call["name"]
+        if name and tool != name:
+            continue
+        row = totals.setdefault(tool, [0, 0, 0, 0, 0])
+        arguments, result, outcome = call["arguments"], call["result"], call["outcome"]
+        row[0] += 1
+        row[1] += outcome == "failed"
+        row[2] += outcome == "unknown"
+        row[3] += arguments
+        row[4] += result
+        automatic = tool == "poll_command" and call_id.startswith("runtime_")
+        automatic_polls += automatic
+        if call.get("repeat"):
+            repeats[tool] = repeats.get(tool, 0) + 1
+        if name:
+            source = "  自动轮询" if automatic else "  相同结果" if call.get("repeat") else ""
+            ui.print(f"{call_id}{source}  {outcome}  参数 {arguments:,} | 结果 {result:,}")
+    if not totals:
+        ui.notice("当前会话没有匹配的工具调用。")
+        return
+    _tool_totals(ui, totals, automatic_polls, repeats)
+
+
+def _tool_totals(ui, totals, automatic_polls, repeats):
+    ui.print("会话工具统计（估算 token）")
+    rows = [("工具", "次数", "失败", "未知", "参数", "结果", "合计", "备注")]
+    for tool, (count, failures, unknown, arguments, result) in sorted(
+            totals.items(), key=lambda item: (-(item[1][3] + item[1][4]), item[0])):
+        note = ""
+        if tool == "poll_command":
+            note = f"模型发起 {count - automatic_polls} 次 | 自动轮询 {automatic_polls} 次"
+        if tool in ("read_file", "search_text"):
+            note = f"重复且结果相同 {repeats.get(tool, 0)} 次"
+        if ui.editor is not None:
+            rows.append((tool, count, failures, unknown, f"{arguments:,}", f"{result:,}", f"{arguments+result:,}", note))
+        else:
+            ui.print(f"{tool}  {count} 次 | 失败 {failures} | 未知 {unknown} | "
+                     f"参数 {arguments:,} | 结果 {result:,} | 合计 {arguments + result:,}")
+            if note:
+                ui.print(f"  {note}")
+    if len(rows) > 1:
+        ui.table(rows)
+
+
+def show_sessions(ui, session):
+    items = session.list_saved()
+    if not items:
+        ui.notice("当前项目没有保存的会话。")
+    for item in items[:30]:
+        ui.print(f"{item['id']}  {item['title']}")

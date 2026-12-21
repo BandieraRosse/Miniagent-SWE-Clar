@@ -1,0 +1,510 @@
+"""Project Responses items onto MiniAgent's message and tool history."""
+
+import json
+
+from .messages import PHASES
+from .presentation import SEARCH_PROGRESS
+from .images import parts
+from .capabilities import grammar_tools, replayable
+from .tool_protocol import CUSTOM_TOOLS, custom_arguments, project_call, replay_items, response_tool
+from .protocol import _phase_fields, _validate_completion
+from .transport import APIError, OutputLimitError, _events
+
+
+PHASE_INSTRUCTION = (
+    "Use the native message phase commentary for progress and final_answer for the terminal reply. "
+    "Keep phases in separate messages. Omit bracketed markers from the text."
+)
+# OpenAI and gateways cite with url_citation; Anthropic-style gateways keep
+# web_search_result_location. Both carry url and title.
+CITATION_TYPES = ("url_citation", "web_search_result_location")
+MAX_SEARCH_SOURCES = 20
+
+
+def for_replay(message, config):
+    if replayable(message, config):
+        return message
+    clean = dict(message)
+    clean.pop("reasoning_content", None)
+    if clean.get("responses_items"):
+        clean["responses_items"] = [i for i in clean["responses_items"]
+                                    if not isinstance(i, dict) or i.get("type") != "reasoning"]
+    return clean
+
+
+def _tool_output_item(message, content, runtime_polls):
+    call_id = message["tool_call_id"]
+    if call_id in runtime_polls:
+        arguments = runtime_polls[call_id]
+        return {"type": "message", "role": "user",
+                "content": f"MiniAgent runtime: Automatic poll_command observation for {arguments}:\n" + content}
+    if url := message.get("tool_image_url"):
+        image_item = {"type": "input_image", "image_url": url}
+        if detail := message.get("tool_image_detail"):
+            image_item["detail"] = detail
+        return {"type": "function_call_output", "call_id": call_id,
+                "output": [{"type": "input_text", "text": content}, image_item]}
+    return {"type": "function_call_output", "call_id": call_id, "output": content}
+
+
+def payload(config, messages, tools, stream, *, allow_grammar=True):
+    items = []
+    runtime_polls = {}
+    for message in messages:
+        role = message["role"]
+        content = message.get("content")
+        if urls := message.get("input_images"):
+            content = parts(content, urls, responses=True)
+        if role == "tool":
+            items.append(_tool_output_item(message, content, runtime_polls))
+            continue
+        if role != "assistant":
+            items.append({"type": "message", "role": role, "content": content})
+            continue
+        phase = message.get("phase")
+        if message.get("completion_deferred"):
+            phase = "commentary"
+            content = "Unaccepted draft; required job results were still pending:\n" + (content or "")
+        elif message.get("phase_missing"):
+            content = "Previous reply with unconfirmed phase:\n" + (content or "")
+        message = for_replay(message, config)
+        if canonical := _replay(message, content, phase):
+            items.extend(canonical)
+            continue
+        if reasoning := message.get("reasoning_content"):
+            items.append({"type": "reasoning", "content": [{"type": "reasoning_text", "text": reasoning}]})
+        if lead := message.get("search_lead"):
+            items.append({"type": "message", "role": "assistant", "content": lead, "phase": "commentary"})
+        if content or message.get("refusal"):
+            item = {"type": "message", "role": "assistant", "content": content or message["refusal"]}
+            if phase:
+                item["phase"] = phase
+            items.append(item)
+        for call in message.get("tool_calls", ()):
+            call_id, function = call["id"], call["function"]
+            # Older sessions persist automatic polls as assistant/tool pairs.
+            if (call_id.startswith("runtime_") and function["name"] == "poll_command"
+                    and content is None and phase is None and not message.get("responses_items") and not message.get("reasoning_content")):
+                runtime_polls[call_id] = function["arguments"]
+            else:
+                items.append({"type": "function_call", "call_id": call_id, **function})
+    return request_body(config, items, tools, stream, allow_grammar)
+
+
+def request_body(config, items, tools, stream, allow_grammar=True):
+    grammar = grammar_tools(config) if allow_grammar else ()
+    items = list(replay_items(items, grammar))
+    result = {"model": config.model, "input": items, "stream": stream,
+              "max_output_tokens": config.max_tokens, "instructions": PHASE_INSTRUCTION}
+    result["reasoning"] = {"summary": "auto"}
+    if config.reasoning_effort != "auto":
+        result["reasoning"]["effort"] = config.reasoning_effort
+    if tools:
+        result["tools"] = [response_tool(config, tool["function"], grammar) for tool in tools]
+    return result
+
+
+def project_items(output):
+    """Validate completed items and keep only fields supported in replay."""
+    if not isinstance(output, list):
+        raise ValueError("Responses API returned an invalid output array")
+    message = {"role": "assistant", "content": None}
+    items, text, reasoning, calls = [], [], [], []
+    searched_at = 0
+    for item in output:
+        if not isinstance(item, dict):
+            raise ValueError("Responses API returned an unfinished or invalid output item")
+        kind = item.get("type")
+        # Server-side search steps are display metadata; a failed step (DeepSeek
+        # deep search) does not invalidate the response.
+        if kind == "web_search_call":
+            searched_at = len(text)
+            continue
+        if item.get("status") not in (None, "completed"):
+            raise ValueError("Responses API returned an unfinished or invalid output item")
+        if kind in ("function_call", "custom_tool_call"):
+            call, wire = project_call(item)
+            calls.append(call)
+            items.append(wire)
+            continue
+        if kind not in ("message", "reasoning"):
+            raise ValueError("Responses API returned an unsupported output item")
+        if kind == "reasoning":
+            summary = item.get("summary", [])
+            if not isinstance(summary, list) or any(not isinstance(part, dict)
+                    or part.get("type") != "summary_text" or not isinstance(part.get("text"), str)
+                    for part in summary):
+                raise ValueError("Invalid public reasoning summary")
+            if summary:
+                message["reasoning_summary"] = "\n".join(filter(None, [
+                    message.get("reasoning_summary"), *(part["text"] for part in summary)]))
+            if item.get("content") is None:
+                continue
+        parts = item.get("content")
+        part_type = "output_text" if kind == "message" else "reasoning_text"
+        if not isinstance(parts, list) or any(
+                not isinstance(part, dict) or part.get("type") != part_type or not isinstance(part.get("text"), str)
+                for part in parts):
+            raise ValueError("Responses API returned an invalid content part")
+        value = "".join(part["text"] for part in parts)
+        if kind == "reasoning":
+            reasoning.append(value)
+            items.append({"type": kind, "content": [{"type": part_type, "text": part["text"]} for part in parts]})
+            continue
+        phase = item.get("phase")
+        if item.get("role") != "assistant" or phase not in (*PHASES, None):
+            raise ValueError("Responses API returned an invalid assistant role or phase")
+        if message.get("phase") == "final_answer":
+            raise ValueError("Responses API returned another message after the final answer")
+        if phase is not None:
+            message["phase"] = phase
+        else:
+            message.pop("phase", None)
+        text.append(value)
+        replay = {"type": kind, "role": "assistant",
+                  "content": [{"type": part_type, "text": value}]}
+        if phase is not None:
+            replay["phase"] = phase
+        items.append(replay)
+    text = _split_search_lead(message, text, searched_at)
+    message["content"] = "\n\n".join(part for part in text if part) or None
+    if reasoning:
+        message["reasoning_content"] = "".join(reasoning)
+    if calls:
+        message["tool_calls"] = calls
+        if message.get("phase") != "final_answer":
+            message["phase"] = "commentary"
+    if message.get("phase") == "final_answer" and not text[-1].strip():
+        raise ValueError("Responses API returned an empty final answer")
+    return message, items
+
+
+def _split_search_lead(message, text, searched_at):
+    """Keep text written before a server-side search apart as its lead-in.
+
+    The search card then sits between it and the answer, even when a gateway
+    omits message phases.
+    """
+    if 0 < searched_at < len(text) and any(text[:searched_at]):
+        message["search_lead"] = "\n\n".join(part for part in text[:searched_at] if part)
+        return text[searched_at:]
+    return text
+
+
+def search_notes(output):
+    """Server-side actions are display metadata, never executable function calls."""
+    found = extract_web_search(output)
+    notes = []
+    if found["searched"]:
+        detail = "、".join(found["queries"])[:512]
+        notes.append("模型调用了厂商自带搜索" + (f" · {detail}" if detail else ""))
+    for source in found["sources"][:MAX_SEARCH_SOURCES]:
+        title = source["title"].replace("\n", " ")[:160]
+        notes.append("来源 · " + (title + " " if title else "") + source["url"])
+    return notes
+
+
+def citations(annotations):
+    for ref in annotations if isinstance(annotations, list) else ():
+        if not isinstance(ref, dict) or ref.get("type") not in CITATION_TYPES:
+            continue
+        url = ref.get("url")
+        if _valid_url(url):
+            title = ref.get("title")
+            yield "来源 · " + (title[:160] + " " if isinstance(title, str) else "") + url
+
+
+def extract_web_search(output):
+    """Extract queries, sources and summary text from OpenAI, Gemini, Claude and DeepSeek outputs.
+
+    Cited sources come first so that a display cap keeps what the answer used.
+    """
+    queries, sources, by_url, texts = [], [], {}, []
+    searched = False
+    items = [item for item in (output if isinstance(output, (list, tuple)) else list(output or ()))
+             if isinstance(item, dict)]
+    for item in items:
+        if item.get("type") == "message":
+            _collect_message_sources(item.get("content"), sources, by_url, texts)
+    for item in items:
+        if item.get("type") == "web_search_call":
+            searched = True
+            _collect_search_call(item, queries, sources, by_url)
+    return {"searched": searched, "queries": list(dict.fromkeys(queries)),
+            "sources": sources, "summary": "\n\n".join(t for t in texts if t).strip()}
+
+
+def _valid_url(url):
+    return (isinstance(url, str) and url.startswith(("https://", "http://")) and url.isprintable()
+            and not any(c.isspace() for c in url))
+
+
+def _add_source(url, title, sources, by_url):
+    if not _valid_url(url):
+        return
+    clean_title = title.strip()[:200] if isinstance(title, str) else ""
+    if url in by_url:
+        if clean_title and not by_url[url]["title"]:
+            by_url[url]["title"] = clean_title
+        return
+    entry = {"url": url, "title": clean_title}
+    by_url[url] = entry
+    sources.append(entry)
+
+
+def _list(value):
+    return value if isinstance(value, list) else []
+
+
+def _collect_search_call(item, queries, sources, by_url):
+    """OpenAI/Gemini/DeepSeek use action.sources, DeepSeek pages use page, Claude gateways use results."""
+    action = item.get("action")
+    if isinstance(action, dict):
+        for q in [action.get("query"), *_list(action.get("queries"))]:
+            if isinstance(q, str) and q.strip():
+                queries.append(q.strip())
+        found = _list(action.get("sources"))
+    else:
+        found = []
+    page = item.get("page")
+    for src in [*found, *([page] if isinstance(page, dict) else []), *_list(item.get("results"))]:
+        if isinstance(src, dict):
+            _add_source(src.get("url"), src.get("title"), sources, by_url)
+
+
+def _collect_message_sources(content, sources, by_url, texts):
+    for part in content if isinstance(content, list) else ():
+        if not isinstance(part, dict):
+            continue
+        if part.get("type") == "output_text" and isinstance(part.get("text"), str):
+            texts.append(part["text"].strip())
+        for ref in part.get("annotations") or ():
+            if isinstance(ref, dict) and ref.get("type") in CITATION_TYPES:
+                _add_source(ref.get("url"), ref.get("title"), sources, by_url)
+
+
+def completion(result, phase_fields=None, transport=None):
+    if not isinstance(result, dict):
+        raise APIError("Responses API returned an invalid response")
+    if result.get("status") != "completed":
+        details = result.get("incomplete_details")
+        if isinstance(details, dict) and details.get("reason") == "max_output_tokens":
+            raise OutputLimitError()
+        raise APIError("Responses API did not finish successfully; no tool calls were accepted")
+    try:
+        message, items = project_items(result.get("output"))
+    except ValueError as exc:
+        raise APIError(str(exc)) from None
+    message["responses_items"] = items
+    if notes := search_notes(result["output"]):
+        message["search_notes"] = notes
+    if phase_fields is not None:
+        _phase_fields(phase_fields, "response", result)
+        for item in result["output"]:
+            _phase_fields(phase_fields, "output[*]", item)
+    reason = "tool_calls" if message.get("tool_calls") else "stop"
+    usage = result.get("usage")
+    return _validate_completion({"choices": [{"index": 0, "message": message, "finish_reason": reason,
+                                              "end_turn": result.get("end_turn")}],
+                                 "usage": usage if isinstance(usage, dict) else {}},
+                                phase_fields=phase_fields, transport=transport)
+
+def update_part(kind, chunk, parts, callback):
+    key = (chunk.get("output_index", 0), chunk.get("summary_index", chunk.get("content_index", 0)))
+    if any(type(i) is not int or i < 0 for i in key):
+        raise APIError("Invalid reasoning index")
+    delta = kind.endswith(".delta")
+    part = chunk.get("delta" if delta else "text")
+    if not isinstance(part, str):
+        raise APIError("Invalid reasoning text")
+    first = key not in parts
+    previous = parts.get(key, "")
+    current = previous + part if delta else part
+    parts[key] = current
+    if callback and current.startswith(previous) and current != previous:
+        callback(("\n" if first and len(parts) > 1 else "") + current[len(previous):])
+
+
+def stream(client, response, callbacks, progress, phase_fields):
+    on_text, on_tool = callbacks.text, callbacks.tool
+    on_summary, on_thinking, on_reasoning = callbacks.summary, callbacks.thinking, callbacks.reasoning
+    thinking = False
+    previews = {}
+    custom_inputs = {}
+    summary_parts = {}
+    reasoning_parts = {}
+    searches = {}
+    text_key = None
+    preview_enabled = on_text is not None
+    terminal = ("response.completed", "response.incomplete", "response.failed", "error")
+
+    def parse_event(event):
+        client.check_cancelled()
+        try:
+            chunk = json.loads(event)
+        except ValueError:
+            raise APIError("Responses API stream contains invalid JSON") from None
+        if not isinstance(chunk, dict):
+            raise APIError("Responses API stream contains an invalid event")
+        kind = chunk.get("type")
+        if kind == "error" or chunk.get("error"):
+            raise APIError(client._error_body(event.encode("utf-8")), provider_error=True)
+        if not isinstance(kind, str):
+            raise APIError("Responses API stream contains an invalid event")
+        if phase_fields is not None:
+            _phase_fields(phase_fields, "event", chunk)
+            _phase_fields(phase_fields, "event.item", chunk.get("item"))
+        return kind, chunk
+
+    def update_thinking(kind, chunk):
+        nonlocal thinking
+        item = chunk.get("item")
+        item_type = item.get("type") if isinstance(item, dict) else None
+        if (kind.startswith(("response.reasoning_text.", "response.reasoning_summary_"))
+                or (kind == "response.output_item.added" and item_type == "reasoning")):
+            progress["generated"] = True
+            if not thinking and on_thinking:
+                on_thinking(True)
+                thinking = True
+        elif thinking and (kind in terminal or kind.startswith(("response.output_text.",
+                "response.function_call_arguments.", "response.custom_tool_call_input.")) or item_type in (
+                    "message", "function_call", "custom_tool_call")):
+            on_thinking(False)
+            thinking = False
+
+    def finish(kind, chunk):
+        result = chunk.get("response")
+        if kind != "response.completed" and (not isinstance(result, dict) or result.get("status") == "completed"):
+            raise APIError("Responses API did not finish successfully; no tool calls were accepted")
+        result = completion(result, phase_fields, "responses/sse")
+        message = result["choices"][0]["message"]
+        finish_parts(message, chunk["response"]["output"])
+        if on_tool:
+            calls = result["choices"][0]["message"].get("tool_calls", [])
+            for index, call in enumerate(calls):
+                client.check_cancelled()
+                if not any(p["id"] == call["id"] for p in previews.values()):
+                    on_tool({"index": len(previews) + index, "id": call["id"], **call["function"]})
+        return result
+
+    def finish_parts(message, output):
+        if summary_parts and not message.get("reasoning_summary"):
+            message["reasoning_summary"] = "\n".join(summary_parts[k] for k in sorted(summary_parts))
+        if reasoning_parts and not message.get("reasoning_content"):
+            message["reasoning_content"] = "".join(reasoning_parts[k] for k in sorted(reasoning_parts))
+        if searches and not any(item["type"] == "web_search_call" for item in output):
+            message["search_notes"] = search_notes(searches.values()) + message.get("search_notes", [])
+
+    def update_item(kind, chunk):
+        item = chunk.get("item")
+        if not isinstance(item, dict):
+            return
+        if item.get("type") == "web_search_call":
+            if not searches:
+                client.notice(SEARCH_PROGRESS + "…")
+            searches[str(chunk.get("output_index", 0))] = item
+        if kind == "response.output_item.done" and item.get("type") == "reasoning":
+            for field, target, expected in (("summary", summary_parts, "summary_text"),
+                                            ("content", reasoning_parts, "reasoning_text")):
+                parts = item.get(field) or []
+                if not isinstance(parts, list):
+                    raise APIError("Invalid reasoning parts")
+                for i, part in enumerate(parts):
+                    if isinstance(part, dict) and part.get("type") == expected:
+                        update_part("done", dict(output_index=chunk.get("output_index", 0),
+                                    content_index=i, text=part.get("text")), target, None)
+
+    def start_preview(item, index):
+        if item.get("type") == "custom_tool_call":
+            raw = item.get("input", "")
+            name = item.get("name")
+            if not isinstance(raw, str) or not isinstance(name, str) or name not in CUSTOM_TOOLS:
+                raise APIError("Invalid custom tool preview")
+            custom_inputs[index] = raw
+            item = {**item, "type": "function_call", "arguments": custom_arguments(name, raw, preview=True)}
+        if item.get("type") == "function_call":
+            preview = {"index": len(previews), "id": item.get("call_id", ""),
+                       "name": item.get("name", ""), "arguments": item.get("arguments", "")}
+            if not all(isinstance(preview[k], str) for k in ("id", "name", "arguments")):
+                raise APIError("Invalid streaming function metadata")
+            previews[index] = preview
+            if on_tool:
+                on_tool(preview.copy())
+
+    def update_tools(kind, chunk):
+        index = chunk.get("output_index")
+        if kind == "response.output_item.added" and type(index) is int and isinstance(chunk.get("item"), dict):
+            start_preview(chunk["item"], index)
+        if kind.startswith("response.custom_tool_call_input.") and type(index) is int:
+            update_custom(kind, chunk, index)
+        if kind == "response.function_call_arguments.delta" and type(index) is int:
+            preview = previews.get(index)
+            if preview and isinstance(chunk.get("delta"), str):
+                preview["arguments"] += chunk["delta"]
+                if on_tool:
+                    on_tool(preview.copy())
+
+    def update_custom(kind, chunk, index):
+        if index not in custom_inputs or not on_tool:
+            return
+        if kind.endswith(".delta") and isinstance(chunk.get("delta"), str):
+            custom_inputs[index] += chunk["delta"]
+        elif kind.endswith(".done") and isinstance(chunk.get("input"), str):
+            custom_inputs[index] = chunk["input"]
+        else:
+            return
+        previews[index]["arguments"] = custom_arguments(previews[index]["name"], custom_inputs[index], preview=True)
+        on_tool(previews[index].copy())
+
+    def update_text(kind, chunk):
+        nonlocal text_key, preview_enabled
+        key = (chunk.get("output_index", 0), chunk.get("content_index", 0))
+        done = kind.endswith(".done")
+        part = chunk.get("text" if done else "delta")
+        if not isinstance(part, str) or any(type(i) is not int or i < 0 for i in key):
+            raise APIError("Responses API stream contains invalid text or index")
+        progress["generated"] = True
+        # Append only ordered parts. On interleaving, wait for the authoritative
+        # completed output instead of appending an earlier item out of order.
+        if text_key is not None and key < text_key:
+            preview_enabled = False
+        if not preview_enabled or not part:
+            return
+        if done and key == text_key:
+            return
+        separator = "\n\n" if text_key and text_key[0] != key[0] else ""
+        text_key = key
+        on_text(separator + part)
+
+    activity = progress.get("activity")
+    for event in _events(response, "a Responses terminal event", terminal_events=terminal, activity=activity):
+        kind, chunk = parse_event(event)
+        if activity and kind.endswith(".delta"):
+            activity.delta(kind, chunk.get("delta"))
+        update_thinking(kind, chunk)
+        if kind in terminal:
+            return finish(kind, chunk)
+        if kind.startswith(("response.output_item.", "response.web_search_call.")) or kind.endswith((".delta", ".done")):
+            progress["generated"] = True
+        if kind in ("response.reasoning_text.delta", "response.reasoning_text.done"):
+            update_part(kind, chunk, reasoning_parts, on_reasoning)
+        if kind in ("response.reasoning_summary_text.delta", "response.reasoning_summary_text.done"):
+            update_part(kind, chunk, summary_parts, on_summary)
+        if kind.startswith("response.output_item."):
+            update_item(kind, chunk)
+        update_tools(kind, chunk)
+        if kind in ("response.output_text.delta", "response.output_text.done"):
+            update_text(kind, chunk)
+    raise AssertionError("SSE parser returned without a Responses terminal event")
+
+
+def _replay(message, content, phase):
+    replay = message.get("responses_items")
+    if replay and not message.get("completion_deferred") and not message.get("phase_missing"):
+        restored, canonical = project_items(replay)
+        # Only replay items that match the session's validated outer message.
+        if (restored.get("tool_calls") == message.get("tool_calls")
+                and restored.get("reasoning_content") == message.get("reasoning_content")
+                and restored.get("content") == content and restored.get("phase") == phase):
+            return canonical
+    return None

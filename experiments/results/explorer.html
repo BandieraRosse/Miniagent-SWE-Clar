@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniAgent · SWE-Clar 配对观察</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:32px 4%;color:#142d3d;background:#f6f8fa;font:15px/1.7 system-ui,sans-serif}
+h1{font-size:clamp(22px,4vw,36px);letter-spacing:-.03em;margin:.25em 0}
+small,footer{color:#476173}small{letter-spacing:1px;font-weight:700}p{margin:.4em 0 1.2em}
+.controls,.stats{display:flex;gap:14px;flex-wrap:wrap}label{display:grid;flex:auto;font-weight:600;font-size:14px}
+select{font:inherit;color:inherit;background:white;border:1px solid #b4c2ce;border-radius:6px;padding:8px}
+.stats{margin:22px 0 10px}.stats>div{background:#17374c;color:#dfedf6;flex:1 1 136px;border-radius:8px;padding:13px 16px;font-size:13px}
+b{display:block;color:white;font-size:22px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;background:white;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:6px 12px;border-bottom:1px solid #e2e9ef}th{position:sticky;top:0;z-index:1;background:#e4ecf1}
+td:first-child,th:first-child{text-align:left}tr:hover{background:#edf4f8}
+.plot{width:40%}.axis{background:linear-gradient(to right,transparent 49.8%,#9eafb9 49.8% 50.2%,transparent 50.2%);position:relative;height:18px}
+i{display:block;height:12px;position:absolute;top:3px;background:#147264;border-radius:2px}.neg{background:#b34a24}
+.missing{color:#6c7b85;background:#f2f4f6}.legend{text-align:center;color:#3a5d68}footer{margin:20px 0}
+@media(max-width:600px){td,th{padding:6px 4px;font-size:12px}.stats{gap:6px}.stats>div{padding:10px}.plot{width:25%}}
+</style>
+<main>
+<small>MINIAGENT　 /　 SWE-CLAR　 /　 2026.12</small>
+<h1>同一道题，换一种提问策略</h1>
+<p>30 道 Python Web 任务，每种策略最多获得三条客户答复。G0 不提问，G1 自由提问，G2-P 由模型选择结构化候选，G2 由程序排序。</p>
+<div class="controls">
+<label>比较<select id="pair"><option>G2 − G1</option><option>G1 − G0</option><option>G2-P − G1</option><option>G2 − G2-P</option></select></label>
+<label>指标<select id="metric"><option>需求理解分 CS</option><option>需求单元通过率 RU</option><option>整题通过 IS</option><option>获答轮数</option></select></label>
+<label>顺序<select id="order"><option>差值从高到低</option><option>任务编号</option><option>预定样本顺序</option></select></label>
+</div>
+<section aria-live="polite">
+<div class="stats">
+<div>可比任务<b id="n"></b></div><div>配对平均差<b id="avg"></b></div>
+<div>前组胜 / 平 / 负<b id="wins"></b></div><div>缺失时全样本均差界限<b id="bounds"></b></div>
+</div>
+<p id="note"></p>
+<table><thead><tr><th>任务</th><th id="a"></th><th id="b"></th><th class="plot legend">后组高　│　前组高</th><th>差值</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+<footer>原始分析包含所有预定条件，不纳入五项网络故障补测。横线表示未获得结果。均差界限分别对缺失结果取最差和最好情形，不表示置信区间。整题结果按配对展示，报告的整题通过率则以各组全部 30 题为分母。<br>数据来自同目录的 formal-coverage.json。所有数据已内嵌，本页离线运行。</footer>
+</main>
+<script>
+const data=[["008","G0",0.5,0.5,false,0],["008","G1",0.25,0.6666666666666666,false,2],["008","G2-P",0.5,0.6666666666666666,false,3],["008","G2",0.5,0.5,false,3],["053","G0",0,0,false,0],["053","G1",0.8333333333333334,0.8333333333333334,false,3],["053","G2-P",0.3333333333333333,0,false,3],["053","G2",0.5833333333333334,0.5,false,3],["081","G0",0,0,false,0],["081","G1",1,1,true,2],["081","G2-P",0,0,false,1],["081","G2",0.3333333333333333,0.16666666666666666,false,3],["038","G0",0.1,0.2,false,0],["038","G1",0.7,0.6,false,1],["038","G2-P",0.3,0.4,false,3],["038","G2",0.7,0.6,false,3],["004","G0",0.1,0.4,false,0],["004","G1",0.2,0.8,false,3],["004","G2-P",0.4,0.4,false,3],["004","G2",0.3,0.4,false,3],["048","G0",0.2,0.6,false,0],["048","G1",0.5,1,true,3],["048","G2-P",0.5,null,null,3],["048","G2",0.4,0.8,false,3],["017","G0",null,null,null,0],["017","G1",0.5,1,true,3],["017","G2-P",0.5,0.5,false,3],["017","G2",0.5,0.6666666666666666,false,3],["073","G0",0.2,0,false,0],["073","G1",null,null,null,null],["073","G2-P",0.6,0.6,false,1],["073","G2",0.5,0,false,3],["003","G0",0.1,0.4,false,0],["003","G1",0.3,0.8,false,2],["003","G2-P",null,null,null,null],["003","G2",0.5,0.8,false,3],["098","G0",null,null,null,0],["098","G1",0.5,0.5,false,2],["098","G2-P",0.375,0.5,false,2],["098","G2",0.375,0.5,false,2],["089","G0",0.5,0,false,0],["089","G1",0.5,0.2,false,1],["089","G2-P",0.3,0.8,false,3],["089","G2",null,null,null,null],["045","G0",null,0,false,0],["045","G1",null,0,false,1],["045","G2-P",0.4,0,false,3],["045","G2",0.3,0.6,false,3],["043","G0",0.4,0,false,0],["043","G1",0.7,0.6,false,2],["043","G2-P",0.5,0.4,false,2],["043","G2",0.6,0.8,false,1],["035","G0",0,null,null,0],["035","G1",0.2,0.4,false,3],["035","G2-P",0.4,0.8,false,3],["035","G2",0.6,0.8,false,1],["100","G0",0.4,0.2,false,0],["100","G1",0.4,0.4,false,2],["100","G2-P",0.4,0.2,false,3],["100","G2",0.4,0.2,false,3],["009","G0",0.5,null,null,0],["009","G1",0.3,0.4,false,2],["009","G2-P",0.3,0.4,false,3],["009","G2",0.5,null,null,3],["042","G0",0.2,0,false,0],["042","G1",0.9,0.8,false,2],["042","G2-P",0.9,0.8,false,3],["042","G2",0.5,0.4,false,3],["068","G0",0.5,null,null,0],["068","G1",0.5,0.4,false,3],["068","G2-P",null,0.4,false,3],["068","G2",0.7,0.8,false,3],["021","G0",0.4166666666666667,0.5,false,0],["021","G1",0.5,1,true,3],["021","G2-P",0.5,0.8333333333333334,false,1],["021","G2",0.5,1,true,3],["072","G0",0,0,false,0],["072","G1",0.9,0.8,false,2],["072","G2-P",0.5,0.4,false,3],["072","G2",0.5,null,null,3],["034","G0",0,null,null,0],["034","G1",0.8333333333333334,1,true,3],["034","G2-P",0.6666666666666666,1,true,2],["034","G2",0.6666666666666666,1,true,3],["084","G0",0,0,false,0],["084","G1",0.2,0,false,3],["084","G2-P",0.7,0,false,3],["084","G2",0.4,0,false,3],["020","G0",0.4166666666666667,0.3333333333333333,false,0],["020","G1",0.5,0.3333333333333333,false,1],["020","G2-P",0.25,0.3333333333333333,false,3],["020","G2",0.5,0.5,false,3],["030","G0",0.4,0.4,false,0],["030","G1",0.7,0.6,false,3],["030","G2-P",0.9,1,true,2],["030","G2",0.8,0.8,false,3],["052","G0",0.2,0,false,0],["052","G1",0.7,null,null,2],["052","G2-P",0.5,0.8,false,2],["052","G2",0.9,1,true,3],["049","G0",0.4,0.8,false,0],["049","G1",0.6,1,true,3],["049","G2-P",0.3,0.6,false,3],["049","G2",0.5,0.8,false,3],["076","G0",0.2,0,false,0],["076","G1",0.3,0.2,false,3],["076","G2-P",0.3,0.4,false,3],["076","G2",0.3,null,null,3],["088","G0",0.1,null,null,0],["088","G1",0.5,0,false,3],["088","G2-P",0.4,0.8,false,1],["088","G2",0.4,0,false,3],["086","G0",0.3,0,false,0],["086","G1",null,0.6,false,2],["086","G2-P",0.7,0.6,false,3],["086","G2",0.6,0.2,false,3],["018","G0",0.2,0.4,false,0],["018","G1",0.5,0.8,false,2],["018","G2-P",null,null,null,null],["018","G2",0.6,1,true,2]];
+const el=id=>document.getElementById(id);
+const tasks=[...new Set(data.map(x=>x[0]))];
+function render(){
+ const [a,b]=el('pair').value.split(' − '),k=el('metric').selectedIndex+2,mode=el('order').selectedIndex;
+ const cap=k===5?3:1, unit=k===5?'轮':'个百分点';
+ const diff=x=>(Math.abs(x)<1e-9?'':x>0?'+':'−')+(Math.abs(x)*(k===5?1:100)).toFixed(2);
+ const show=x=>x==null?'—':k===5?x:k===4?(x?'通过':'未过'):(x*100).toFixed(1)+'%';
+ const table=tasks.map(t=>{
+   const get=g=>data.find(r=>r[0]===t&&r[1]===g)[k],x=get(a),y=get(b);
+   return {t,x,y,d:x==null||y==null?null:x-y,low:(x??0)-(y??cap),high:(x??cap)-(y??0)};
+ });
+ const pairs=table.filter(v=>v.d!=null),mean=(rows,key)=>rows.reduce((s,v)=>s+v[key],0)/rows.length;
+ el('a').textContent=a;el('b').textContent=b;el('n').textContent=pairs.length+' / '+table.length;
+ el('avg').textContent=pairs.length?diff(mean(pairs,'d')):'—';
+ el('wins').textContent=[1,0,-1].map(n=>pairs.filter(v=>Math.sign(v.d)===n).length).join(' / ');
+ el('bounds').textContent=diff(mean(table,'low'))+' 至 '+diff(mean(table,'high'));
+ el('note').textContent='差值为 '+a+' 减 '+b+'，单位为'+unit+'。只对两边都有结果的任务计算配对平均差及胜负。条形图以零为中心，两端分别为 ±'+(k===5?3:100)+unit+'。';
+ if(mode===0)table.sort((v,w)=>(w.d??-4)-(v.d??-4));
+ if(mode===1)table.sort((v,w)=>v.t.localeCompare(w.t));
+ el('rows').innerHTML=table.map(({t,x,y,d})=>{
+   const width=Math.abs(d)*50/cap;
+   const bar=d==null?'':'<div class="axis"><i class="'+(d<0?'neg':'')+'" style="left:'+(d<0?50-width:50)+'%;width:'+width+'%"></i></div>';
+   return '<tr class="'+(d==null?'missing':'')+'"><td>'+t+'</td><td>'+show(x)+'</td><td>'+show(y)+'</td><td>'+bar+'</td><td>'+(d==null?'—':diff(d))+'</td></tr>';
+ }).join('');
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=render);render();
+</script></html>

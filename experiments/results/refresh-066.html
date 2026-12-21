@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>三轮澄清的收益随版本变化吗？ · 49 题配对结果</title>
+<style>
+:root{color-scheme:light;--ink:#102c3b;--sub:#526c77;--teal:#006e65;--rust:#aa421f;--line:#d0dddc;--tint:#edf4f1}
+*{box-sizing:border-box}
+body{font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);margin:0;background:#faf9f4}
+main{max-width:1180px;margin:auto;padding:30px 4% 50px}
+header{display:flex;justify-content:space-between;gap:20px;align-items:baseline;border-top:4px solid var(--teal);padding-top:18px;font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.04em}
+h1{font-size:clamp(24px,3.3vw,37px);line-height:1.28;margin:18px 0 8px}
+h2{font-size:19px;margin:22px 0 10px}
+p{margin:6px 0;color:var(--sub)}
+form{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:15px;margin:24px 0 16px}
+label{font-weight:600;font-size:13px;color:var(--sub);min-width:0}
+select{display:block;width:100%;font:inherit;font-size:15px;min-height:42px;color:var(--ink);background:white;border:1px solid #99b3b7;border-radius:4px;padding:6px 9px;margin-top:4px}
+select:focus-visible{outline:3px solid #48ad9c;outline-offset:3px}
+#hero{background:var(--ink);color:white;display:grid;grid-template-columns:1fr 1.1fr 1.1fr 1fr;gap:20px;padding:18px 22px}
+#hero span{font-size:13px;color:#d1e5e5}
+#hero b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.45}
+#effect{color:#8de2ce}
+#effect.down{color:#ffd2ac}
+.note{font-size:13px;color:var(--sub)}
+.scroller{overflow:auto}
+table{width:100%;border-spacing:0;border-collapse:separate;background:white;text-align:right;line-height:1.4;white-space:nowrap}
+td,th{padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+thead th{color:var(--ink);background:#deebe8}
+th:first-child,td:first-child{text-align:left}
+tfoot td{background:var(--tint);font-weight:700}
+.em{color:var(--teal);font-weight:700}
+.pos{color:var(--teal)}
+.neg{color:var(--rust)}
+.na{color:#687881;background:#f1f3f4}
+.rowtop{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}
+.rowtop label{display:flex;align-items:center;gap:10px}
+.rowtop select{min-height:36px;width:auto;font-size:14px}
+#tasks{max-height:min(60vh,680px);border-bottom:2px solid var(--line)}
+#tasks table{font-size:14px}
+#tasks thead th{position:sticky;top:0;z-index:2}
+#tasks tbody tr:hover{background:#e8f3f1}
+#tasks th:nth-child(5),#tasks td:nth-child(5){border-left:2px solid var(--line)}
+#tasks th:nth-child(8),#tasks td:nth-child(8){border-left:2px solid var(--line)}
+#tasks th:last-child{text-align:center;min-width:120px;width:20%}
+.track{display:block;position:relative;background:linear-gradient(to right,transparent 49.6%,#a6b7b9 49.6% 50.4%,transparent 50.4%);height:16px}
+.track i{position:absolute;background:currentColor;top:3px;height:10px;border-radius:2px}
+footer{border-top:2px solid var(--ink);margin-top:22px;padding-top:9px;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:790px){form,#hero{grid-template-columns:1fr 1fr;gap:12px}main{padding:20px 3%}td,th{padding:7px}header{flex-wrap:wrap;gap:5px}.rowtop{flex-wrap:wrap;gap:4px;margin-bottom:8px}#hero{padding:14px}}
+@media print{main{padding:0}#tasks{max-height:none}.scroller{overflow:visible}select{font-size:12px!important}td,th{padding:5px!important;font-size:11px}#hero{color:#102c3b;background:white;border-block:1px solid}#hero span,#effect{color:#102c3b}tr{break-inside:avoid}thead{display:table-header-group}}
+@media screen and (max-width:620px){
+ #versions thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ #versions,#versions tr{display:block}
+ #versions tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#faf9f4}
+ #versions th{display:block;background:#deebe8;text-align:center}
+ #versions td{display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:normal;flex-wrap:wrap;background:white;font-size:14px}
+ #versions td::before{content:attr(data-label);color:var(--sub);font-weight:500;font-size:12px}
+ #tasks th:first-child{position:sticky;left:0;background:#edf4f1;z-index:1}
+ #tasks thead th:first-child{z-index:3}
+ .rowtop h2::after{content:"左右滑动查看各列";display:block;font-size:12px;font-weight:400;color:var(--sub)}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span>MINIAGENT × SWE-CLAR</span><span>0.5.3 与 0.6.6　·　49 题　·　249 个需求单元</span></header>
+<h1>三轮澄清的收益随版本变化吗？</h1>
+<p>先比较同一版本内的两种策略，再固定四个条件都有结果的题目，比较两版的策略分差。</p>
+<form id="filters">
+<label>策略对照<select id="pair"></select></label>
+<label>指标<select id="metric"><option>需求理解分 CS</option><option>单元验收率 RU</option><option>整题通过率 IS</option></select></label>
+<label>任务范围<select id="scope"><option>全部 49 题</option><option>首批 30 题</option><option>后续 19 题</option></select></label>
+<label>统计口径<select id="source"><option>首次运行</option><option>含网络补测</option></select></label>
+</form>
+<section id="hero" aria-live="polite">
+<div><span id="scopeLabel">新版配对题数</span><b id="n"></b></div>
+<div><span id="l"></span><b id="left"></b></div>
+<div><span id="r"></span><b id="right"></b></div>
+<div><span>新版分差（百分点）</span><b id="effect"></b></div>
+</section>
+<p id="headline" class="note"></p>
+<p id="uncertainty" class="note"></p>
+<h2>固定相同任务后，策略分差如何变化？</h2>
+<div class="scroller"><table id="versions">
+<thead><tr><th>版本</th><th>共同题数</th><th id="colLeft"></th><th id="colRight"></th><th>差值（百分点）</th><th>胜 / 平 / 负</th></tr></thead>
+<tbody id="comparison"></tbody></table></div>
+<p id="shift"></p>
+<p class="note">有澄清环节的各组共享三轮上限。两个核心在不同时段运行，同题对照仍受服务波动与模型随机性影响。这批题在前期探索中使用过。</p>
+<div class="rowtop"><h2>逐题核对</h2><label>排序<select id="sort"><option>题号</option><option>新版优势优先</option><option>新版不足优先</option><option>变化幅度优先</option></select></label></div>
+<div class="scroller" id="tasks" tabindex="0"><table>
+<thead><tr><th>题号</th><th id="a"></th><th id="b"></th><th>旧版差</th><th id="c"></th><th id="d"></th><th>新版差</th><th>分差变化</th><th>新版策略差　− / ＋</th></tr></thead>
+<tbody id="details"></tbody></table></div>
+<p id="meaning" class="note"></p>
+<footer>
+<p id="groups"></p>
+<p>候选使用 gpt-5.6-luna（high）。G0 直接开发，其他策略最多三轮客户问答。编码限用文件工具。CS 由独立测验给出，RU 先在每题内计算再按题等权平均。只有全部必要验收通过才算整题通过。全部 49 题视图显示按题重采样 10000 次的区间。</p>
+<p id="supplement"></p>
+<p id="files"></p>
+</footer>
+<script type="application/json" id="data">{"old":{"073-G2-W":[0.8,0.0,false],"073-G1":[0.8,0.8,false],"073-G2-W+":[0.7,1.0,true],"058-G1":[0.5,0.4,false],"058-G2-W+":[0.5,1.0,true],"058-G2-W":[null,null,null],"018-G1":[0.6,1.0,true],"018-G2-W":[0.6,1.0,true],"018-G2-W+":[null,null,null],"044-G2-W+":[0.2,0.0,false],"044-G1":[0.2,0.0,false],"044-G2-W":[null,null,null],"038-G2-W":[0.7,null,null],"038-G2-W+":[0.7,0.6,false],"038-G1":[null,null,null],"030-G1":[0.8,null,null],"030-G2-W":[0.6,0.8,false],"030-G2-W+":[null,null,null],"092-G2-W+":[0.7,1.0,true],"092-G2-W":[0.7,0.8,false],"092-G1":[null,null,null],"084-G2-W":[0.6,0.0,false],"084-G2-W+":[0.8,0.8,false],"084-G1":[null,null,null],"033-G2-W+":[0.8,null,null],"033-G2-W":[1.0,1.0,true],"033-G1":[0.4,0.0,false],"053-G2-W+":[0.9166666666666666,0.16666666666666666,false],"053-G1":[0.3333333333333333,0.0,false],"053-G2-W":[0.9166666666666666,1.0,true],"088-G2-W":[0.6,null,null],"088-G2-W+":[0.7,0.8,false],"088-G1":[0.4,0.4,false],"062-G2-W":[null,null,null],"062-G1":[0.2,0.0,false],"062-G2-W+":[0.4,0.4,false],"065-G2-W+":[0.9,1.0,true],"065-G1":[0.6,0.8,false],"065-G2-W":[0.8,0.8,false],"071-G2-W+":[0.7,null,null],"071-G1":[0.3,0.0,false],"071-G2-W":[null,null,null],"069-G1":[0.5,null,null],"069-G2-W":[0.9,1.0,true],"069-G2-W+":[1.0,1.0,true],"028-G2-W":[0.75,null,null],"028-G2-W+":[0.8333333333333334,null,null],"028-G1":[0.75,null,null],"052-G1":[0.6,0.6,false],"052-G2-W+":[0.7,0.8,false],"052-G2-W":[0.7,1.0,true],"009-G2-W":[0.4,null,null],"009-G2-W+":[0.3,0.6,false],"009-G1":[0.5,0.4,false],"068-G1":[null,0.6,false],"068-G2-W":[null,0.2,false],"068-G2-W+":[null,0.6,false],"035-G2-W+":[0.4,0.8,false],"035-G2-W":[0.3,0.6,false],"035-G1":[0.5,0.8,false],"043-G1":[0.8,1.0,true],"043-G2-W+":[0.9,1.0,true],"043-G2-W":[0.8,0.8,false],"070-G1":[0.6,0.4,false],"070-G2-W":[0.5,0.2,false],"070-G2-W+":[0.5,1.0,true],"064-G2-W":[0.4,null,null],"064-G2-W+":[0.5,0.4,false],"064-G1":[0.5,0.4,false],"020-G2-W+":[0.5,null,null],"020-G1":[0.5,0.16666666666666666,false],"020-G2-W":[0.5,0.3333333333333333,false],"060-G2-W+":[0.5,null,null],"060-G1":[0.4,0.4,false],"060-G2-W":[0.5,0.8,false],"083-G1":[null,0.8,false],"083-G2-W":[0.3,0.8,false],"083-G2-W+":[0.7,0.8,false],"076-G2-W":[0.8,1.0,true],"076-G1":[0.3,0.0,false],"076-G2-W+":[0.6,1.0,true],"047-G2-W":[0.4,0.8,false],"047-G2-W+":[0.5,0.6,false],"047-G1":[0.4,null,null],"003-G1":[0.4,null,null],"003-G2-W+":[0.3,null,null],"003-G2-W":[0.3,null,null],"045-G2-W+":[null,null,null],"045-G2-W":[null,0.2,false],"045-G1":[null,null,null],"049-G2-W+":[0.7,1.0,true],"049-G2-W":[0.6,1.0,true],"049-G1":[0.4,1.0,true],"042-G2-W+":[0.6,0.4,false],"042-G1":[0.3,0.6,false],"042-G2-W":[0.9,0.6,false],"086-G2-W+":[0.8,0.8,false],"086-G1":[1.0,0.8,false],"086-G2-W":[0.9,1.0,true],"066-G2-W":[0.3,0.6,false],"066-G2-W+":[0.5,0.4,false],"066-G1":[0.5,0.8,false],"048-G1":[null,null,null],"048-G2-W":[0.5,1.0,true],"048-G2-W+":[0.5,1.0,true],"017-G2-W+":[0.5,1.0,true],"017-G2-W":[0.5833333333333334,0.8333333333333334,false],"017-G1":[0.4166666666666667,0.5,false],"026-G2-W":[0.5,1.0,true],"026-G1":[0.4,0.6,false],"026-G2-W+":[0.7,0.8,false],"021-G2-W+":[0.5,1.0,true],"021-G2-W":[0.6666666666666666,1.0,true],"021-G1":[0.4166666666666667,0.5,false],"098-G2-W":[0.625,0.75,false],"098-G1":[0.75,0.75,false],"098-G2-W+":[0.5,0.5,false],"034-G1":[0.6666666666666666,0.6666666666666666,false],"034-G2-W+":[0.8333333333333334,1.0,true],"034-G2-W":[1.0,1.0,true],"100-G2-W":[0.4,0.4,false],"100-G1":[0.4,0.4,false],"100-G2-W+":[0.5,0.4,false],"078-G1":[0.8,0.2,false],"078-G2-W":[0.4,null,null],"078-G2-W+":[0.1,0.0,false],"004-G2-W+":[0.3,0.4,false],"004-G1":[0.6,1.0,true],"004-G2-W":[0.1,0.8,false],"089-G1":[0.4,0.8,false],"089-G2-W+":[0.5,null,null],"089-G2-W":[0.4,0.8,false],"046-G2-W+":[0.6,0.4,false],"046-G2-W":[0.6,0.4,false],"046-G1":[null,0.4,false],"072-G2-W":[null,0.6,false],"072-G1":[0.7,null,null],"072-G2-W+":[0.7,1.0,true],"081-G1":[0.9166666666666666,0.0,false],"081-G2-W":[0.8333333333333334,1.0,true],"081-G2-W+":[0.9166666666666666,1.0,true],"067-G1":[0.4,0.4,false],"067-G2-W+":[0.3,null,null],"067-G2-W":[0.4,0.6,false],"008-G2-W":[0.4166666666666667,0.6666666666666666,false],"008-G2-W+":[0.5,null,null],"008-G1":[0.4166666666666667,0.6666666666666666,false],"008-G0":[0.5,0.5,false],"008-G2":[0.5,0.5,false],"053-G0":[0.0,0.0,false],"053-G2":[0.5833333333333334,0.5,false],"081-G0":[0.0,0.0,false],"081-G2":[0.3333333333333333,0.16666666666666666,false],"038-G0":[0.1,0.2,false],"038-G2":[0.7,0.6,false],"004-G0":[0.1,0.4,false],"004-G2":[0.3,0.4,false],"048-G0":[0.2,0.6,false],"048-G2":[0.4,0.8,false],"017-G0":[null,null,null],"017-G2":[0.5,0.6666666666666666,false],"073-G0":[0.2,0.0,false],"073-G2":[0.5,0.0,false],"003-G0":[0.1,0.4,false],"003-G2":[0.5,0.8,false],"098-G0":[null,null,null],"098-G2":[0.375,0.5,false],"089-G0":[0.5,0.0,false],"089-G2":[null,null,null],"045-G0":[null,0.0,false],"045-G2":[0.3,0.6,false],"043-G0":[0.4,0.0,false],"043-G2":[0.6,0.8,false],"035-G0":[0.0,null,null],"035-G2":[0.6,0.8,false],"100-G0":[0.4,0.2,false],"100-G2":[0.4,0.2,false],"009-G0":[0.5,null,null],"009-G2":[0.5,null,null],"042-G0":[0.2,0.0,false],"042-G2":[0.5,0.4,false],"068-G0":[0.5,null,null],"068-G2":[0.7,0.8,false],"021-G0":[0.4166666666666667,0.5,false],"021-G2":[0.5,1.0,true],"072-G0":[0.0,0.0,false],"072-G2":[0.5,null,null],"034-G0":[0.0,null,null],"034-G2":[0.6666666666666666,1.0,true],"084-G0":[0.0,0.0,false],"084-G2":[0.4,0.0,false],"020-G0":[0.4166666666666667,0.3333333333333333,false],"020-G2":[0.5,0.5,false],"030-G0":[0.4,0.4,false],"030-G2":[0.8,0.8,false],"052-G0":[0.2,0.0,false],"052-G2":[0.9,1.0,true],"049-G0":[0.4,0.8,false],"049-G2":[0.5,0.8,false],"076-G0":[0.2,0.0,false],"076-G2":[0.3,null,null],"088-G0":[0.1,null,null],"088-G2":[0.4,0.0,false],"086-G0":[0.3,0.0,false],"086-G2":[0.6,0.2,false],"018-G0":[0.2,0.4,false],"018-G2":[0.6,1.0,true],"070-G2":[0.7,0.0,false],"066-G2":[0.5,0.6,false],"065-G2":[0.5,0.8,false],"028-G2":[0.5833333333333334,1.0,true],"060-G2":[0.4,0.2,false],"069-G2":[0.3,null,null],"067-G2":[0.2,0.6,false],"092-G2":[0.6,0.8,false],"026-G2":[0.5,1.0,true],"047-G2":[null,null,null],"071-G2":[0.6,1.0,true],"078-G2":[0.3,0.4,false],"046-G2":[0.6,0.0,false],"062-G2":[0.2,0.0,false],"058-G2":[null,null,null],"064-G2":[0.1,0.2,false],"044-G2":[0.2,0.2,false],"083-G2":[0.5,null,null],"033-G2":[0.4,0.4,false],"070-G0":[0.2,0.0,false],"066-G0":[0.5,0.4,false],"065-G0":[0.5,0.6,false],"028-G0":[0.3333333333333333,0.6666666666666666,false],"060-G0":[0.3,0.2,false],"069-G0":[0.0,0.2,false],"067-G0":[0.5,0.6,false],"092-G0":[0.3,0.8,false],"026-G0":[0.1,0.4,false],"047-G0":[0.2,0.4,false],"071-G0":[0.0,0.0,false],"078-G0":[0.1,0.0,false],"046-G0":[0.6,0.0,false],"062-G0":[0.0,null,null],"058-G0":[0.4,null,null],"064-G0":[0.0,null,null],"044-G0":[0.0,0.0,false],"083-G0":[0.5,0.8,false],"033-G0":[null,0.2,false]},"now":{"030-G2-W+":[0.5,0.8,false],"030-G1":[0.7,0.6,false],"030-G2-W":[0.5,0.8,false],"026-G2-W":[0.8,1.0,true],"026-G1":[null,null,null],"026-G2-W+":[0.6,1.0,true],"071-G2-W+":[0.1,0.4,false],"071-G2-W":[0.9,0.8,false],"071-G1":[null,null,null],"035-G2-W":[0.8,1.0,true],"035-G2-W+":[0.3,0.6,false],"035-G1":[0.5,null,null],"084-G1":[0.2,0.4,false],"084-G2-W":[0.8,0.8,false],"084-G2-W+":[0.8,0.0,false],"017-G2-W+":[0.4166666666666667,0.8333333333333334,false],"017-G1":[0.5,0.8333333333333334,false],"017-G2-W":[0.5,1.0,true],"068-G2-W":[null,1.0,true],"068-G2-W+":[null,1.0,true],"068-G1":[0.5,0.4,false],"058-G2-W+":[0.7,0.8,false],"058-G2-W":[0.4,0.4,false],"058-G1":[0.4,0.2,false],"089-G1":[0.5,0.8,false],"089-G2-W":[0.4,0.6,false],"089-G2-W+":[0.4,0.8,false],"062-G1":[0.9,0.0,false],"062-G2-W+":[null,0.4,false],"062-G2-W":[0.9,0.0,false],"018-G2-W+":[0.7,1.0,true],"018-G2-W":[0.7,1.0,true],"018-G1":[0.7,0.8,false],"078-G2-W":[0.2,0.0,false],"078-G1":[0.3,0.4,false],"078-G2-W+":[0.8,0.6,false],"045-G2-W":[null,0.6,false],"045-G2-W+":[null,0.8,false],"045-G1":[null,0.0,false],"003-G2-W":[0.4,0.4,false],"003-G2-W+":[0.6,0.8,false],"003-G1":[0.1,0.4,false],"021-G2-W+":[0.5833333333333334,0.8333333333333334,false],"021-G1":[0.5833333333333334,1.0,true],"021-G2-W":[0.5,1.0,true],"086-G1":[1.0,0.8,false],"086-G2-W+":[1.0,1.0,true],"086-G2-W":[0.7,0.6,false],"066-G1":[0.6,1.0,true],"066-G2-W+":[null,null,null],"066-G2-W":[0.9,1.0,true],"038-G1":[0.8,0.6,false],"038-G2-W":[0.8,null,null],"038-G2-W+":[0.8,0.4,false],"092-G2-W+":[0.6,0.8,false],"092-G2-W":[0.5,1.0,true],"092-G1":[0.5,0.8,false],"072-G1":[0.3,0.4,false],"072-G2-W":[0.9,1.0,true],"072-G2-W+":[0.9,0.8,false],"034-G2-W":[0.6666666666666666,1.0,true],"034-G2-W+":[0.6666666666666666,1.0,true],"034-G1":[0.8333333333333334,1.0,true],"009-G2-W+":[0.5,0.6,false],"009-G1":[null,null,null],"009-G2-W":[0.3,null,null],"049-G2-W":[0.5,1.0,true],"049-G1":[0.7,1.0,true],"049-G2-W+":[null,1.0,true],"047-G1":[0.5,0.8,false],"047-G2-W+":[0.6,1.0,true],"047-G2-W":[0.6,0.8,false],"098-G2-W+":[0.75,0.75,false],"098-G1":[0.375,0.5,false],"098-G2-W":[0.375,0.5,false],"060-G2-W+":[0.4,0.6,false],"060-G2-W":[0.5,0.6,false],"060-G1":[null,null,null],"042-G1":[null,null,null],"042-G2-W":[0.9,0.8,false],"042-G2-W+":[0.3,null,null],"020-G2-W":[0.5,0.3333333333333333,false],"020-G2-W+":[0.4166666666666667,1.0,true],"020-G1":[null,null,null],"053-G1":[0.75,0.5,false],"053-G2-W":[0.9166666666666666,1.0,true],"053-G2-W+":[0.9166666666666666,1.0,true],"083-G2-W":[0.8,1.0,true],"083-G1":[0.5,0.8,false],"083-G2-W+":[0.6,0.8,false],"046-G2-W":[null,0.8,false],"046-G1":[0.6,0.0,false],"046-G2-W+":[0.9,0.4,false],"028-G1":[0.4166666666666667,0.6666666666666666,false],"028-G2-W+":[0.5,1.0,true],"028-G2-W":[0.75,1.0,true],"004-G2-W":[0.2,0.8,false],"004-G2-W+":[0.4,0.8,false],"004-G1":[null,null,null],"033-G2-W+":[0.8,1.0,true],"033-G1":[0.7,0.6,false],"033-G2-W":[1.0,1.0,true],"076-G1":[0.3,0.0,false],"076-G2-W+":[0.8,1.0,true],"076-G2-W":[0.6,1.0,true],"043-G1":[0.4,0.0,false],"043-G2-W":[0.9,1.0,true],"043-G2-W+":[0.9,1.0,true],"052-G2-W+":[0.9,1.0,true],"052-G2-W":[0.9,1.0,true],"052-G1":[0.7,1.0,true],"100-G2-W+":[0.4,0.4,false],"100-G1":[0.3,0.2,false],"100-G2-W":[0.6,0.4,false],"088-G2-W":[0.4,0.8,false],"088-G1":[0.5,0.0,false],"088-G2-W+":[0.5,0.4,false],"070-G2-W":[0.6,0.4,false],"070-G1":[0.6,0.8,false],"070-G2-W+":[0.8,1.0,true],"044-G2-W+":[0.3,0.4,false],"044-G2-W":[0.3,0.4,false],"044-G1":[0.3,0.2,false],"069-G2-W":[1.0,0.2,false],"069-G1":[0.6,0.0,false],"069-G2-W+":[null,0.4,false],"048-G2-W+":[0.6,1.0,true],"048-G1":[0.5,1.0,true],"048-G2-W":[0.6,1.0,true],"064-G1":[0.5,0.2,false],"064-G2-W+":[1.0,0.2,false],"064-G2-W":[0.1,0.2,false],"067-G1":[0.4,0.6,false],"067-G2-W+":[0.3,0.4,false],"067-G2-W":[0.4,0.4,false],"073-G1":[0.7,0.4,false],"073-G2-W":[0.7,1.0,true],"073-G2-W+":[1.0,0.2,false],"065-G2-W+":[0.7,0.8,false],"065-G2-W":[0.7,0.8,false],"065-G1":[0.7,0.8,false],"008-G2-W+":[0.5,1.0,true],"008-G1":[0.4166666666666667,0.8333333333333334,false],"008-G2-W":[null,0.8333333333333334,false],"081-G2-W":[0.9166666666666666,1.0,true],"081-G2-W+":[0.9166666666666666,0.8333333333333334,false],"081-G1":[1.0,0.8333333333333334,false],"076-G0":[0.4,0.0,false],"026-G0":[0.1,0.4,false],"088-G0":[0.0,null,null],"042-G0":[0.2,null,null],"020-G0":[0.4166666666666667,0.3333333333333333,false],"083-G0":[0.5,0.6,false],"004-G0":[0.1,0.4,false],"053-G0":[0.0,0.0,false],"068-G0":[null,0.2,false],"046-G0":[0.6,0.0,false],"045-G0":[null,0.0,false],"078-G0":[0.3,0.0,false],"071-G0":[0.0,null,null],"008-G0":[0.5,0.5,false],"021-G0":[0.5,0.5,false],"033-G0":[0.1,0.2,false],"047-G0":[0.3,0.4,false],"003-G0":[0.2,0.4,false],"069-G0":[0.0,0.2,false],"009-G0":[null,0.4,false],"067-G0":[0.3,0.6,false],"034-G0":[0.0,0.0,false],"018-G0":[0.2,0.4,false],"030-G0":[0.4,0.4,false],"086-G0":[0.3,0.0,false],"065-G0":[0.5,0.4,false],"072-G0":[0.3,null,null],"073-G0":[0.5,0.0,false],"038-G0":[0.0,0.2,false],"049-G0":[0.4,0.6,false],"058-G0":[0.4,0.2,false],"081-G0":[0.0,0.0,false],"044-G0":[0.2,0.0,false],"100-G0":[0.4,0.2,false],"062-G0":[0.0,null,null],"092-G0":[0.5,0.6,false],"084-G0":[0.0,0.0,false],"089-G0":[0.5,0.0,false],"017-G0":[0.3333333333333333,0.5,false],"052-G0":[0.1,0.0,false],"098-G0":[0.375,0.5,false],"060-G0":[0.3,0.2,false],"064-G0":[0.2,null,null],"070-G0":[0.4,0.0,false],"035-G0":[0.1,null,null],"028-G0":[0.4166666666666667,0.6666666666666666,false],"048-G0":[0.1,0.8,false],"043-G0":[0.4,0.0,false],"066-G0":[0.5,0.4,false],"076-G2":[0.1,0.2,false],"026-G2":[0.5,0.6,false],"088-G2":[0.1,0.0,false],"042-G2":[0.2,null,null],"020-G2":[0.4166666666666667,0.16666666666666666,false],"083-G2":[0.5,0.8,false],"004-G2":[0.3,0.4,false],"053-G2":[0.6666666666666666,0.3333333333333333,false],"068-G2":[null,1.0,true],"046-G2":[0.3,null,null],"045-G2":[null,null,null],"078-G2":[0.1,0.0,false],"071-G2":[0.7,1.0,true],"008-G2":[0.5,0.5,false],"021-G2":[0.5,1.0,true],"033-G2":[0.7,0.6,false],"047-G2":[0.5,0.8,false],"003-G2":[0.3,0.6,false],"069-G2":[0.8,1.0,true],"009-G2":[0.5,null,null],"067-G2":[0.4,0.4,false],"034-G2":[0.8333333333333334,0.6666666666666666,false],"018-G2":[0.6,1.0,true],"030-G2":[0.8,0.8,false],"086-G2":[0.8,0.6,false],"065-G2":[0.4,0.6,false],"072-G2":[0.7,0.6,false],"073-G2":[0.6,0.0,false],"038-G2":[0.7,0.0,false],"049-G2":[0.4,0.8,false],"058-G2":[0.5,0.4,false],"081-G2":[0.0,0.0,false],"044-G2":[0.3,0.2,false],"100-G2":[0.4,0.4,false],"062-G2":[0.4,0.0,false],"092-G2":[0.9,0.8,false],"084-G2":[0.2,null,null],"089-G2":[0.4,0.4,false],"017-G2":[0.5,1.0,true],"052-G2":[0.9,1.0,true],"098-G2":[0.625,0.75,false],"060-G2":[0.3,0.2,false],"064-G2":[0.5,null,null],"070-G2":[0.7,0.0,false],"035-G2":[0.6,0.6,false],"028-G2":[0.5833333333333334,0.8333333333333334,false],"048-G2":[0.4,1.0,true],"043-G2":[0.5,0.8,false],"066-G2":[0.5,0.6,false]},"oldextra":{"058-G2-W":[0.6,1.0,true],"018-G2-W+":[0.5,1.0,true],"044-G2-W":[0.3,0.4,false],"038-G1":[0.5,0.4,false],"030-G2-W+":[0.5,0.8,false],"092-G1":[0.6,1.0,true],"084-G1":[0.5,0.0,false],"048-G1":[0.1,0.6,false],"058-G2":[0.3,0.2,false]},"newextra":{},"ids":["003","004","008","009","017","018","020","021","026","028","030","033","034","035","038","042","043","044","045","046","047","048","049","052","053","058","060","062","064","065","066","067","068","069","070","071","072","073","076","078","081","083","084","086","088","089","092","098","100"],"first":["008","053","081","038","004","048","017","073","003","098","089","045","043","035","100","009","042","068","021","072","034","084","020","030","052","049","076","088","086","018"],"pairs":[["G2-W+","G1"],["G2-W+","G2-W"],["G2-W","G1"],["G1","G0"],["G2","G1"],["G2-W+","G2"],["G2-W+","G0"]],"names":{"G0":"直接开发","G1":"自由澄清","G2":"固定排序","G2-W":"主流程优先","G2-W+":"精简提问"},"sensitivity":true,"files":["workflow-comparison-v5.json","formal-coverage.json","dynamic-v4-holdout.json","workflow-g0.json","refresh-main-066.json","refresh-direct-066.json","refresh-static-066.json","workflow-network-v5.json","dynamic-v4-network.json","refresh-contrast-066.json"],"intervals":[{"G2-W+ vs G1":[{"ci":[0.07592592592592592,0.2238425925925926],"shift":[-0.015773809523809506,0.2514880952380953]},{"ci":[0.11958333333333333,0.3120833333333334],"shift":[-0.16666666666666666,0.17777777777777778]},{"ci":[0.08163265306122448,0.3673469387755102],"shift":[-0.22448979591836735,0.20408163265306123]}],"G2-W+ vs G2-W":[{"ci":[-0.06951219512195123,0.10406504065040652],"shift":[-0.07,0.14333333333333337]},{"ci":[-0.0837037037037037,0.09740740740740741],"shift":[-0.3753086419753086,0.054320987654321]},{"ci":[-0.22448979591836735,0.061224489795918366],"shift":[-0.3673469387755102,0.10204081632653061]}],"G2-W vs G1":[{"ci":[0.01447368421052632,0.16447368421052633],"shift":[-0.1089080459770115,0.09856321839080459]},{"ci":[0.10416666666666667,0.31416666666666665],"shift":[-0.18472222222222223,0.2611111111111111]},{"ci":[0.1836734693877551,0.42857142857142855],"shift":[-0.04081632653061224,0.30612244897959184]}],"G1 vs G0":[{"ci":[0.1720833333333333,0.36291666666666667],"shift":[-0.14516129032258068,0.060752688172043]},{"ci":[0.23153153153153153,0.42792792792792794],"shift":[-0.04696969696969695,0.27121212121212124]},{"ci":[0.04081632653061224,0.22448979591836735],"shift":[-0.061224489795918366,0.16326530612244897]}],"G2 vs G1":[{"ci":[-0.11958333333333333,0.031250000000000014],"shift":[-0.071505376344086,0.12473118279569893]},{"ci":[-0.14729729729729732,0.09099099099099099],"shift":[-0.27222222222222225,0.0986111111111111]},{"ci":[-0.08163265306122448,0.14285714285714285],"shift":[-0.1836734693877551,0.12244897959183673]}],"G2-W+ vs G2":[{"ci":[0.055232558139534885,0.22906976744186044],"shift":[-0.047807017543859645,0.13201754385964912]},{"ci":[0.13253968253968257,0.3325396825396825],"shift":[-0.07866666666666668,0.24]},{"ci":[0.02040816326530612,0.3469387755102041],"shift":[-0.20408163265306123,0.24489795918367346]}],"G2-W+ vs G0":[{"ci":[0.2761904761904762,0.45158730158730154],"shift":[-0.07747747747747748,0.06036036036036039]},{"ci":[0.4186991869918699,0.6073170731707318],"shift":[-0.12916666666666668,0.17777777777777778]},{"ci":[0.22448979591836735,0.4897959183673469],"shift":[-0.14285714285714285,0.22448979591836735]}]},{"G2-W+ vs G1":[{"ci":[0.07592592592592592,0.2238425925925926],"shift":[-0.016421568627450967,0.21151960784313728]},{"ci":[0.11958333333333333,0.3120833333333334],"shift":[-0.22873563218390805,0.10114942528735632]},{"ci":[0.08163265306122448,0.3673469387755102],"shift":[-0.20408163265306123,0.20408163265306123]}],"G2-W+ vs G2-W":[{"ci":[-0.06951219512195123,0.10406504065040652],"shift":[-0.046581196581196575,0.14871794871794874]},{"ci":[-0.0837037037037037,0.09740740740740741],"shift":[-0.3043010752688172,0.07741935483870968]},{"ci":[-0.22448979591836735,0.061224489795918366],"shift":[-0.3469387755102041,0.10204081632653061]}],"G2-W vs G1":[{"ci":[0.01447368421052632,0.16447368421052633],"shift":[-0.10476190476190476,0.08119047619047619]},{"ci":[0.10416666666666667,0.31416666666666665],"shift":[-0.16666666666666669,0.2149425287356322]},{"ci":[0.1836734693877551,0.42857142857142855],"shift":[-0.061224489795918366,0.30612244897959184]}],"G1 vs G0":[{"ci":[0.1720833333333333,0.36291666666666667],"shift":[-0.13000000000000003,0.07523809523809524]},{"ci":[0.23153153153153153,0.42792792792792794],"shift":[-0.012820512820512796,0.2653846153846154]},{"ci":[0.04081632653061224,0.22448979591836735],"shift":[-0.10204081632653061,0.14285714285714285]}],"G2 vs G1":[{"ci":[-0.11958333333333333,0.031250000000000014],"shift":[-0.06805555555555555,0.11921296296296297]},{"ci":[-0.14729729729729732,0.09099099099099099],"shift":[-0.2630952380952381,0.08333333333333333]},{"ci":[-0.08163265306122448,0.14285714285714285],"shift":[-0.16326530612244897,0.16326530612244897]}],"G2-W+ vs G2":[{"ci":[0.055232558139534885,0.22906976744186044],"shift":[-0.039837398373983736,0.12642276422764231]},{"ci":[0.13253968253968257,0.3325396825396825],"shift":[-0.0869047619047619,0.20238095238095238]},{"ci":[0.02040816326530612,0.3469387755102041],"shift":[-0.22448979591836735,0.22448979591836735]}],"G2-W+ vs G0":[{"ci":[0.2761904761904762,0.45158730158730154],"shift":[-0.06709401709401708,0.06196581196581198]},{"ci":[0.4186991869918699,0.6073170731707318],"shift":[-0.11410256410256411,0.16538461538461538]},{"ci":[0.22448979591836735,0.4897959183673469],"shift":[-0.14285714285714285,0.20408163265306123]}]}]}</script>
+<script>
+"use strict";
+const read = id=>document.getElementById(id);
+const put = (id,v)=>{read(id).textContent=v};
+const D=JSON.parse(read("data").textContent);
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const percent=(n,d)=>(Math.round((Math.abs(n)*100+1e-10)*10**d)/10**d).toFixed(d);
+const fmt=(n,d=2)=>n==null?"—":percent(n,d)+"%";
+const sign=n=>n==null?"—":(n>=0.00005?"+":n<=-0.00005?"−":"")+percent(n,2);
+const cls=n=>n==null?"na":n>0?"pos":n<0?"neg":"";
+const dist=vals=>[1,0,-1].map(s=>vals.filter(v=>Math.sign(v)===s).length).join(" / ");
+function calculate(pair,metric,scope,mode,order){
+ const [x,y]=D.pairs[pair], pass=metric===2;
+ const valid=v=>pass?Number(v===true):v;
+ const delta=(a,b)=>valid(a)==null||valid(b)==null?null:valid(a)-valid(b);
+ const rows=D.ids.filter(t=>scope===0||D.first.includes(t)===(scope===1)).map(id=>{
+  const values=[D.old,D.now].flatMap((batch,i)=>[x,y].map(g=>{
+    const key=id+"-"+g, fix=(i===0?D.oldextra:D.newextra)[key];
+    return [(mode&&fix?fix:batch[key])[metric],!!(mode&&fix)];
+  }));
+  const [a,b,c,d]=values.map(item=>item[0]), before=delta(a,b), after=delta(c,d);
+  const change=before==null||after==null?null:after-before;
+  return {id,a,b,c,d,before,after,change,extra:values.some(item=>item[1])};
+ });
+ const sortkey=o=>order===3?(o.change==null?null:Math.abs(o.change)):o.after;
+ if(order)rows.sort((a,b)=>sortkey(a)==null?(sortkey(b)==null?0:1):sortkey(b)==null?-1:(order===2?1:-1)*(sortkey(a)-sortkey(b)));
+ const common=rows.filter(r=>r.change!=null),matched=rows.filter(r=>r.after!=null);
+ const stats=(items,p,q,k)=>({left:avg(items.map(o=>valid(o[p]))),right:avg(items.map(o=>valid(o[q]))),gap:avg(items.map(o=>o[k])),record:dist(items.map(o=>o[k]))});
+ return {x,y,pass,rows,n:matched.length,both:common.length,current:stats(matched,"c","d","after"),prior:stats(common,"a","b","before"),recheck:stats(common,"c","d","after"),shift:avg(common.map(o=>o.change))};
+}
+function render(){
+ const report=calculate(...["pair","metric","scope","source","sort"].map(k=>read(k).selectedIndex));
+ const {x,y,pass,rows,n,both,current,prior,recheck,shift}=report;
+ put("l",x+"　"+D.names[x]);put("r",y+"　"+D.names[y]);put("colLeft",x);put("colRight",y);
+ put("scopeLabel",pass?"新版预定题数":"新版配对题数");put("n",n+" / "+rows.length);put("left",fmt(current.left));put("right",fmt(current.right));
+ put("effect",sign(current.gap));read("effect").className=current.gap<0?"down":"";
+ put("headline","0.6.6　"+x+" 对 "+y+" 胜 / 平 / 负　"+current.record+"。"+(pass?"未取得验收的题目不计通过。":"仅纳入双方都有分数的题目。")+"分差由未舍入的数值计算。");
+ const metric=read("metric").selectedIndex,all=read("scope").selectedIndex===0;
+ const summary=D.intervals?.[read("source").selectedIndex]?.[x+" vs "+y]?.[metric];
+ const interval=a=>a.map(sign).join(" 至 ");
+ const bounds=side=>avg(rows.map(v=>(v.c??side)-(v.d??(1-side))));
+ const ci=all&&summary?.ci?"配对重采样 95% 区间 "+interval(summary.ci)+" 个百分点。":"";
+ const missing=pass||n===rows.length?"":"将缺失分取为最不利或最有利值，全组分差范围为 "+interval([bounds(0),bounds(1)])+" 个百分点。";
+ put("uncertainty",ci+missing);
+ read("comparison").innerHTML=[prior,recheck].map((row,i)=>'<tr><th>'+["0.5.3","0.6.6"][i]+'</th><td data-label="共同题数">'+both+'</td><td data-label="'+x+'">'+fmt(row.left)+'</td><td data-label="'+y+'">'+fmt(row.right)+'</td><td data-label="差值（百分点）" class="'+cls(row.gap)+'">'+sign(row.gap)+'</td><td data-label="胜 / 平 / 负">'+row.record+'</td></tr>').join("");
+ put("shift",both?"在 "+both+" 道共同任务上，新版分差减去旧版分差为 "+sign(shift)+" 个百分点。"+(all&&summary?.shift?"变化量的 95% 区间为 "+interval(summary.shift)+" 个百分点。":""):"所选范围内没有四方可比的任务。");
+ [["a","旧 · "+x],["b","旧 · "+y],["c","新 · "+x],["d","新 · "+y]].forEach(([id,v])=>put(id,v));
+ const td=v=>'<td'+(v==null?' class="na"':'')+'>'+(pass?(v==null?"缺失†":v?"通过":"未过"):fmt(v,1))+'</td>';
+ const diff=v=>'<td class="'+cls(v)+'">'+sign(v)+'</td>';
+ read("details").innerHTML=rows.map(o=>{
+   const value=o.after;
+   const bar=value==null?"":'<span class="track '+cls(value)+'"><i style="width:'+Math.abs(value)*50+'%;left:'+(50+Math.min(0,value)*50)+'%"></i></span>';
+   return '<tr><th>'+o.id+(o.extra?' *':'')+'</th>'+td(o.a)+td(o.b)+diff(o.before)+td(o.c)+td(o.d)+diff(o.after)+diff(o.change)+'<td>'+bar+'</td></tr>';
+ }).join("");
+ read("tasks").scrollTop=0;
+ put("meaning","各列分差均为 "+x+" 减 "+y+"，单位为百分点。"+(pass?"† 表示验收缺失，按未通过计入。":"破折号表示缺失，缺失不计入对应配对。")+(read("source").selectedIndex?"星号表示至少一项采用了首次零响应的独立补测。":""));
+}
+D.pairs.forEach(([x,y])=>read("pair").add(new Option(x+" − "+y)));
+if(!D.sensitivity)read("source").remove(1);
+put("groups",Object.entries(D.names).map(([k,v])=>k+" "+v).join("　"));
+if(D.sensitivity)put("supplement","网络补测仅覆盖首请求零输出条件。0.5.3 收录 "+Object.keys(D.oldextra).length+" 次，0.6.6 收录 "+Object.keys(D.newextra).length+" 次。已有答卷续判仍归入首次运行。");
+put("files","复算依据　"+D.files.join("、"));
+["filters","sort"].forEach(k=>read(k).addEventListener("change",render));
+render();
+</script>
+</main></body></html>

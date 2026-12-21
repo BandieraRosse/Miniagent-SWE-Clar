@@ -1,0 +1,352 @@
+{
+  "groups": {
+    "G0": {
+      "planned": 30,
+      "linked": 22,
+      "cs": {
+        "n": 27,
+        "observed_mean": 0.23456790123456792
+      },
+      "ru": {
+        "n": 23,
+        "observed_mean": 0.20579710144927538
+      },
+      "resolved": 0,
+      "conversion": {
+        "understood": 2,
+        "delivered": 2,
+        "missed": 0,
+        "rate": 1
+      },
+      "stops": {
+        "direct": 30
+      },
+      "turns": 0,
+      "repairs": 0,
+      "choices": 0,
+      "multiple_eligible": 0,
+      "policy_differences": 0
+    },
+    "G1": {
+      "planned": 30,
+      "linked": 26,
+      "cs": {
+        "n": 27,
+        "observed_mean": 0.5376543209876543
+      },
+      "ru": {
+        "n": 28,
+        "observed_mean": 0.5976190476190476
+      },
+      "resolved": 6,
+      "conversion": {
+        "understood": 34,
+        "delivered": 30,
+        "missed": 4,
+        "rate": 0.8823529411764706
+      },
+      "stops": {
+        "ready": 16,
+        "budget": 13,
+        "interrupted": 1
+      },
+      "turns": 67,
+      "repairs": 1,
+      "choices": 0,
+      "multiple_eligible": 0,
+      "policy_differences": 0
+    },
+    "G2-P": {
+      "planned": 30,
+      "linked": 26,
+      "cs": {
+        "n": 27,
+        "observed_mean": 0.4601851851851852
+      },
+      "ru": {
+        "n": 27,
+        "observed_mean": 0.5049382716049383
+      },
+      "resolved": 2,
+      "conversion": {
+        "understood": 24,
+        "delivered": 17,
+        "missed": 7,
+        "rate": 0.7083333333333334
+      },
+      "stops": {
+        "budget": 19,
+        "invalid_format": 4,
+        "interrupted": 2,
+        "ready": 4,
+        "filtered": 1
+      },
+      "turns": 71,
+      "repairs": 5,
+      "choices": 71,
+      "multiple_eligible": 57,
+      "policy_differences": 27
+    },
+    "G2": {
+      "planned": 30,
+      "linked": 26,
+      "cs": {
+        "n": 29,
+        "observed_mean": 0.5158045977011494
+      },
+      "ru": {
+        "n": 26,
+        "observed_mean": 0.5705128205128205
+      },
+      "resolved": 4,
+      "conversion": {
+        "understood": 26,
+        "delivered": 21,
+        "missed": 5,
+        "rate": 0.8076923076923077
+      },
+      "stops": {
+        "budget": 25,
+        "ready": 2,
+        "interrupted": 1,
+        "invalid_format": 2
+      },
+      "turns": 81,
+      "repairs": 2,
+      "choices": 81,
+      "multiple_eligible": 61,
+      "policy_differences": 27
+    }
+  },
+  "missing": [
+    {
+      "task": "SWECLAR-017",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-098",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G0",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-035",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-034",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-088",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-073",
+      "group": "G1",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G1",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-052",
+      "group": "G1",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-086",
+      "group": "G1",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-048",
+      "group": "G2-P",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-003",
+      "group": "G2-P",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G2-P",
+      "reference_conflicts": [
+        "RU-005"
+      ],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-018",
+      "group": "G2-P",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-089",
+      "group": "G2",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G2",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-072",
+      "group": "G2",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-076",
+      "group": "G2",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    }
+  ],
+  "contrasts": {
+    "G2 vs G1": {
+      "cs": {
+        "planned": 30,
+        "matched": 26,
+        "observed": -0.017628205128205128,
+        "bounds": [
+          -0.08527777777777777,
+          0.04805555555555555
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 24,
+        "observed": -0.05416666666666666,
+        "bounds": [
+          -0.13,
+          0.07
+        ]
+      }
+    },
+    "G1 vs G0": {
+      "cs": {
+        "planned": 30,
+        "matched": 25,
+        "observed": 0.30733333333333335,
+        "bounds": [
+          0.17277777777777778,
+          0.37277777777777776
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 21,
+        "observed": 0.3952380952380952,
+        "bounds": [
+          0.16666666666666666,
+          0.4666666666666667
+        ]
+      }
+    },
+    "G2-P vs G1": {
+      "cs": {
+        "planned": 30,
+        "matched": 24,
+        "observed": -0.10381944444444444,
+        "bounds": [
+          -0.16972222222222222,
+          0.03027777777777778
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 25,
+        "observed": -0.076,
+        "bounds": [
+          -0.16999999999999998,
+          -0.0033333333333333288
+        ]
+      }
+    },
+    "G2 vs G2-P": {
+      "cs": {
+        "planned": 30,
+        "matched": 26,
+        "observed": 0.03974358974358975,
+        "bounds": [
+          -0.015555555555555555,
+          0.11777777777777777
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 23,
+        "observed": 0.02608695652173913,
+        "bounds": [
+          -0.06,
+          0.17333333333333334
+        ]
+      }
+    }
+  },
+  "supplemental_rows": []
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+.*api_key*
+.miniagent/
+*.log
+tmp/
+runs/
+private/
+dist/
+build/
+*.egg-info/

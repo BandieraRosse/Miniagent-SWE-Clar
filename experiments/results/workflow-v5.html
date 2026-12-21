@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>MiniAgent 0.5.3 · 49 题工作流复测</title>
+<style>
+:root{--ink:#172b3d;--muted:#526777;--rule:#d5e0e5;--pos:#087568;--neg:#ae461d;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f6f7;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:32px 4%}
+header{border-top:4px solid var(--ink);padding:17px 0 14px}
+small{letter-spacing:.12em;font-size:12px;color:var(--muted);font-weight:700}
+h1{font-size:clamp(22px,3.3vw,34px);margin:.18em 0;line-height:1.4;letter-spacing:-.02em}
+p{margin:.45em 0}header p,footer,.note{color:var(--muted)}
+form,.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+label{font-weight:600;color:var(--muted);font-size:13px}
+select{width:100%;margin-top:4px;line-height:1.5;font-family:inherit;font-size:15px;color:var(--ink);border:1px solid #abbcc8;background:#fff;border-radius:5px;padding:9px 6px}
+select:focus-visible{outline:3px solid #479c9a;outline-offset:3px}
+.summary{margin-top:20px;background:var(--ink);color:#d9e5ed;padding:16px 21px;border-radius:6px;font-size:13px}
+.summary strong{display:block;color:white;line-height:1.25;font-size:clamp(21px,2.4vw,28px);margin:4px 0}
+#delta{color:#ffca9a}#delta.positive{color:#88e3c9}
+.note{margin:12px 0;font-size:14px}
+table{width:100%;text-align:right;background:var(--paper);border-collapse:separate;border-spacing:0;line-height:1.4;font-size:14px}
+thead th{background:#e1e9ee;position:sticky;top:0;z-index:1;white-space:nowrap}
+td,th{padding:6px 13px;border-bottom:1px solid #e3e9ec}
+th:first-child{text-align:left}tbody th{font-weight:500}td:last-child{font-weight:650}
+td:first-of-type,td:nth-of-type(2),td:last-child{width:14%}
+th.plot{text-align:center;width:45%}.plot span{display:inline-block;margin:0 8px}
+.axis{height:16px;position:relative;background:linear-gradient(to right,transparent 49.8%,#81949f 49.8% 50.2%,transparent 50.2%)}
+.bar{position:absolute;top:2px;height:12px;border-radius:2px;background:currentColor}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.missing{background:#f1f3f5;color:#647482}
+tbody tr:hover{background:#e0f2ef}#source{font-size:13px;color:var(--muted)}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:22px;padding-top:12px;border-top:2px solid var(--ink)}
+h2{font-size:17px;margin:.35em 0}footer{font-size:13px;margin-top:20px}
+@media(max-width:760px){
+ main{padding:18px 3%}form,.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .summary{padding:14px}.summary strong{font-size:21px}#means{font-size:clamp(14px,4vw,21px);line-height:1.65}select{font-size:14px;padding:8px 3px}
+ td,th{padding:6px 3px;font-size:12px}.plot span{margin:0 2px}th.plot{width:33%}
+ aside{grid-template-columns:1fr;gap:8px}header p{font-size:14px}
+}
+@media print{body{background:white}main{padding:0}header{padding:4px 0}td,th{padding:2px 6px}*{print-color-adjust:exact}footer{font-size:11px}}
+form{grid-template-columns:1.15fr 1.1fr .9fr 1.1fr}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0 8px}
+.tools select{max-width:145px;margin:0;padding:5px 6px;font-size:14px}
+.tools h2{margin:0}.axis{background-color:#f7fafb}
+.band{display:flex;overflow:hidden;height:8px;border-radius:2px;margin:14px 0 8px}
+.band span:nth-child(1){background:var(--pos)}.band span:nth-child(2){background:#899dab}
+.band span:nth-child(3){background:var(--neg)}
+.band span:nth-child(4){background:repeating-linear-gradient(120deg,#d6e0e6,#d6e0e6 3px,#fff 3px,#fff 5px)}
+#distribution{font-size:13px;color:var(--muted)}
+#means{font-size:clamp(17px,2vw,25px)}
+td:last-child{white-space:nowrap}
+@media(max-width:780px){
+ form,.summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #means{font-size:clamp(14px,3.6vw,21px)}
+ .tools h2{font-size:15px}
+ th.plot{font-size:11px}
+}
+@media print{.tools select{display:none}tr{break-inside:avoid}thead th{position:static}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>MINIAGENT 0.5.3　 /　 SWE-CLAR　 ·　 协议 5</small>
+<h1>精简提问之后，需求理解和交付有何变化？</h1>
+<p>49 道已见任务，每题最多三轮。G1 自由提问，G2-W 优先问清主流程，G2-W+ 在相同排序下增加短问句和提前停止提示。</p>
+</header>
+<form>
+<label>策略差值<select id="pair">
+<option>G2-W+ − G2-W</option><option>G2-W+ − G1</option><option>G2-W − G1</option>
+</select></label>
+<label>评测指标<select id="metric">
+<option>需求理解分 CS</option><option>单元验收率 RU</option><option>整题通过率 IS</option>
+<option>获答轮数</option><option>提问总字符</option><option>回复总字符</option>
+</select></label>
+<label>任务范围<select id="scope">
+<option>合计 49 题</option><option>首批 30 题</option><option>后续 19 题</option>
+</select></label>
+<label>分析口径<select id="mode">
+<option>主分析 · 首次运行</option><option>敏感性 · 含补测</option>
+</select></label>
+</form>
+<section aria-live="polite" aria-atomic="true">
+<div class="summary">
+<div><span id="deltaLabel"></span><strong id="delta"></strong><span id="unit"></span></div>
+<div><span id="included"></span><strong id="count"></strong>任务数</div>
+<div><span id="averages"></span><strong id="means"></strong><span id="measure"></span></div>
+<div><span id="signs"></span><strong id="record"></strong>按题比较</div>
+</div>
+<div id="band" class="band" aria-hidden="true"></div>
+<div id="distribution"></div>
+<p class="note" id="note"></p>
+<p class="note" id="leaveOne"></p>
+</section>
+<div class="tools"><h2>逐题配对</h2>
+<select id="order" aria-label="任务顺序"><option>差值从高到低</option><option>按题号</option><option>计划顺序</option></select>
+</div>
+<p id="source"></p>
+<table aria-label="各策略的实际记录和同题差值">
+<thead><tr><th scope="col">题号</th><th scope="col" id="left"></th><th scope="col" id="right"></th>
+<th scope="col" class="plot"><span class="neg">← 较低</span>│<span class="pos">较高 →</span></th><th scope="col">差值</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<aside>
+<div><h2>如何解读</h2><p>主要比较为 G2-W+ 减 G2-W 的同题理解分。切换比较组时，有分数的题目也可能变化。不同策略的总体均值之差可能与配对差值不同。</p></div>
+<div><h2>为何有缺失</h2><p>运行中断或判分存在参考冲突时保留缺失。已有答卷允许续判未返回的条目。敏感性分析仅补入首次请求无输出、无工具调用且无用量记录的条件。</p></div>
+</aside>
+<footer>数据取自 workflow-comparison-v5.json 和 workflow-network-v5.json。三组同期交错运行，模型为 gpt-5.6-luna。历史对照和开发题均单列。页面支持离线查看。</footer>
+</main>
+<script type="application/json" id="evidence">
+[[["073","G2-W",0.8,0.0,false,3,740,5700],
+["073","G1",0.8,0.8,false,1,255,3416],
+["073","G2-W+",0.7,1.0,true,3,499,6699],
+["058","G1",0.5,0.4,false,1,153,234],
+["058","G2-W+",0.5,1.0,true,1,172,4694],
+["058","G2-W",null,null,null,null,null,null],
+["018","G1",0.6,1.0,true,1,346,2245],
+["018","G2-W",0.6,1.0,true,1,396,4964],
+["018","G2-W+",null,null,null,null,null,null],
+["044","G2-W+",0.2,0.0,false,2,269,3061],
+["044","G1",0.2,0.0,false,3,553,2138],
+["044","G2-W",null,null,null,null,null,null],
+["038","G2-W",0.7,null,null,1,258,2769],
+["038","G2-W+",0.7,0.6,false,1,144,2258],
+["038","G1",null,null,null,null,null,null],
+["030","G1",0.8,null,null,3,799,4900],
+["030","G2-W",0.6,0.8,false,3,566,6596],
+["030","G2-W+",null,null,null,null,null,null],
+["092","G2-W+",0.7,1.0,true,2,277,1378],
+["092","G2-W",0.7,0.8,false,2,456,1194],
+["092","G1",null,null,null,null,null,null],
+["084","G2-W",0.6,0.0,false,3,839,6689],
+["084","G2-W+",0.8,0.8,false,3,520,9530],
+["084","G1",null,null,null,null,null,null],
+["033","G2-W+",0.8,null,null,3,364,6070],
+["033","G2-W",1.0,1.0,true,2,418,5821],
+["033","G1",0.4,0.0,false,1,300,2075],
+["053","G2-W+",0.9166666666666666,0.16666666666666666,false,1,167,4341],
+["053","G1",0.3333333333333333,0.0,false,3,729,1140],
+["053","G2-W",0.9166666666666666,1.0,true,1,401,4646],
+["088","G2-W",0.6,null,null,1,255,8583],
+["088","G2-W+",0.7,0.8,false,1,142,6989],
+["088","G1",0.4,0.4,false,3,825,2512],
+["062","G2-W",null,null,null,3,711,5587],
+["062","G1",0.2,0.0,false,3,672,986],
+["062","G2-W+",0.4,0.4,false,3,445,3762],
+["065","G2-W+",0.9,1.0,true,3,442,4311],
+["065","G1",0.6,0.8,false,3,810,2133],
+["065","G2-W",0.8,0.8,false,3,718,3652],
+["071","G2-W+",0.7,null,null,3,429,7441],
+["071","G1",0.3,0.0,false,3,1115,3464],
+["071","G2-W",null,null,null,null,null,null],
+["069","G1",0.5,null,null,2,493,2057],
+["069","G2-W",0.9,1.0,true,2,411,5787],
+["069","G2-W+",1.0,1.0,true,3,456,7286],
+["028","G2-W",0.75,null,null,2,621,4873],
+["028","G2-W+",0.8333333333333334,null,null,3,439,4571],
+["028","G1",0.75,null,null,1,351,2691],
+["052","G1",0.6,0.6,false,3,770,5530],
+["052","G2-W+",0.7,0.8,false,3,461,6572],
+["052","G2-W",0.7,1.0,true,3,733,6314],
+["009","G2-W",0.4,null,null,3,764,11065],
+["009","G2-W+",0.3,0.6,false,3,421,8021],
+["009","G1",0.5,0.4,false,3,774,2969],
+["068","G1",null,0.6,false,3,772,2567],
+["068","G2-W",null,0.2,false,3,656,3253],
+["068","G2-W+",null,0.6,false,3,416,2005],
+["035","G2-W+",0.4,0.8,false,3,543,7075],
+["035","G2-W",0.3,0.6,false,3,668,3038],
+["035","G1",0.5,0.8,false,2,440,5949],
+["043","G1",0.8,1.0,true,1,283,1888],
+["043","G2-W+",0.9,1.0,true,1,197,2320],
+["043","G2-W",0.8,0.8,false,1,252,2268],
+["070","G1",0.6,0.4,false,1,244,2814],
+["070","G2-W",0.5,0.2,false,1,311,2822],
+["070","G2-W+",0.5,1.0,true,1,152,3592],
+["064","G2-W",0.4,null,null,3,772,3768],
+["064","G2-W+",0.5,0.4,false,3,454,8394],
+["064","G1",0.5,0.4,false,3,856,5351],
+["020","G2-W+",0.5,null,null,1,162,3843],
+["020","G1",0.5,0.16666666666666666,false,2,659,3414],
+["020","G2-W",0.5,0.3333333333333333,false,2,471,6185],
+["060","G2-W+",0.5,null,null,3,404,5276],
+["060","G1",0.4,0.4,false,2,582,1956],
+["060","G2-W",0.5,0.8,false,3,793,5285],
+["083","G1",null,0.8,false,3,733,2184],
+["083","G2-W",0.3,0.8,false,3,691,6369],
+["083","G2-W+",0.7,0.8,false,3,426,5164],
+["076","G2-W",0.8,1.0,true,1,227,4423],
+["076","G1",0.3,0.0,false,3,855,2779],
+["076","G2-W+",0.6,1.0,true,1,252,5137],
+["047","G2-W",0.4,0.8,false,1,247,1899],
+["047","G2-W+",0.5,0.6,false,3,480,4151],
+["047","G1",0.4,null,null,1,182,479],
+["003","G1",0.4,null,null,3,543,1877],
+["003","G2-W+",0.3,null,null,3,456,3439],
+["003","G2-W",0.3,null,null,3,586,2834],
+["045","G2-W+",null,null,null,null,null,null],
+["045","G2-W",null,0.2,false,1,232,1638],
+["045","G1",null,null,null,1,306,5537],
+["049","G2-W+",0.7,1.0,true,3,549,2223],
+["049","G2-W",0.6,1.0,true,3,725,3825],
+["049","G1",0.4,1.0,true,1,203,1118],
+["042","G2-W+",0.6,0.4,false,3,541,7913],
+["042","G1",0.3,0.6,false,2,579,2963],
+["042","G2-W",0.9,0.6,false,3,747,7454],
+["086","G2-W+",0.8,0.8,false,2,285,3533],
+["086","G1",1.0,0.8,false,3,786,3098],
+["086","G2-W",0.9,1.0,true,1,284,4052],
+["066","G2-W",0.3,0.6,false,3,523,2494],
+["066","G2-W+",0.5,0.4,false,1,145,1329],
+["066","G1",0.5,0.8,false,2,465,1531],
+["048","G1",null,null,null,null,null,null],
+["048","G2-W",0.5,1.0,true,3,754,4638],
+["048","G2-W+",0.5,1.0,true,3,474,2946],
+["017","G2-W+",0.5,1.0,true,3,509,6035],
+["017","G2-W",0.5833333333333334,0.8333333333333334,false,3,797,6397],
+["017","G1",0.4166666666666667,0.5,false,2,566,3991],
+["026","G2-W",0.5,1.0,true,3,581,5475],
+["026","G1",0.4,0.6,false,2,693,1715],
+["026","G2-W+",0.7,0.8,false,3,429,4199],
+["021","G2-W+",0.5,1.0,true,3,456,5110],
+["021","G2-W",0.6666666666666666,1.0,true,3,848,6102],
+["021","G1",0.4166666666666667,0.5,false,0,0,0],
+["098","G2-W",0.625,0.75,false,1,210,316],
+["098","G1",0.75,0.75,false,1,301,394],
+["098","G2-W+",0.5,0.5,false,1,177,652],
+["034","G1",0.6666666666666666,0.6666666666666666,false,1,305,1271],
+["034","G2-W+",0.8333333333333334,1.0,true,3,458,2832],
+["034","G2-W",1.0,1.0,true,3,644,3246],
+["100","G2-W",0.4,0.4,false,3,669,6085],
+["100","G1",0.4,0.4,false,3,944,2635],
+["100","G2-W+",0.5,0.4,false,3,459,4266],
+["078","G1",0.8,0.2,false,1,342,5447],
+["078","G2-W",0.4,null,null,3,867,5548],
+["078","G2-W+",0.1,0.0,false,2,257,1281],
+["004","G2-W+",0.3,0.4,false,3,403,2326],
+["004","G1",0.6,1.0,true,1,299,7675],
+["004","G2-W",0.1,0.8,false,3,705,5380],
+["089","G1",0.4,0.8,false,3,692,3610],
+["089","G2-W+",0.5,null,null,3,463,4924],
+["089","G2-W",0.4,0.8,false,3,756,5400],
+["046","G2-W+",0.6,0.4,false,1,115,4265],
+["046","G2-W",0.6,0.4,false,3,725,10434],
+["046","G1",null,0.4,false,3,881,7559],
+["072","G2-W",null,0.6,false,1,189,1824],
+["072","G1",0.7,null,null,3,693,2962],
+["072","G2-W+",0.7,1.0,true,1,166,3995],
+["081","G1",0.9166666666666666,0.0,false,1,314,4604],
+["081","G2-W",0.8333333333333334,1.0,true,3,662,5839],
+["081","G2-W+",0.9166666666666666,1.0,true,3,456,5713],
+["067","G1",0.4,0.4,false,1,197,696],
+["067","G2-W+",0.3,null,null,0,0,0],
+["067","G2-W",0.4,0.6,false,0,0,0],
+["008","G2-W",0.4166666666666667,0.6666666666666666,false,3,1063,8030],
+["008","G2-W+",0.5,null,null,1,143,5255],
+["008","G1",0.4166666666666667,0.6666666666666666,false,1,333,3740]],
+[["058","G2-W",0.6,1.0,true,3,759,6585],
+["018","G2-W+",0.5,1.0,true,1,149,2731],
+["044","G2-W",0.3,0.4,false,3,755,4293],
+["038","G1",0.5,0.4,false,1,207,1545],
+["030","G2-W+",0.5,0.8,false,3,444,4883],
+["092","G1",0.6,1.0,true,2,318,891],
+["084","G1",0.5,0.0,false,3,812,5245],
+["048","G1",0.1,0.6,false,1,238,622]],
+["008","053","081","038","004","048","017","073","003","098","089","045","043","035","100","009","042","068","021","072","034","084","020","030","052","049","076","088","086","018"]]
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const show=(id,value)=>{el(id).textContent=value};
+const [main,extra,initial]=JSON.parse(el("evidence").textContent);
+const groups=[["G2-W+","G2-W"],["G2-W+","G1"],["G2-W","G1"]];
+const average=nums=>nums.reduce((a,b)=>a+b,0)/nums.length;
+const fixed=(value,places)=>(value+1e-10).toFixed(places);
+const signed=(n,p)=>(n>0?"+":n<0?"−":"")+fixed(Math.abs(n),p);
+const all=[...new Set(main.map(row=>row[0]))];
+
+function render(){
+  const [left,right]=groups[el("pair").selectedIndex];
+  const key=el("metric").selectedIndex+2, scope=el("scope").selectedIndex;
+  const sensitivity=el("mode").selectedIndex===1, order=el("order").selectedIndex;
+  const tasks=all.filter(t=>scope===0||initial.includes(t)===(scope===1));
+  const pass=key===4, score=key<=4, scale=score?100:1;
+  const unit=score?"个百分点":key===5?"轮":"字符";
+  const value=v=>pass?Number(v===true):v;
+  const display=v=>v==null?(pass?"缺失†":"—"):pass?(v?"通过":"未过"):score?fixed(100*v,1)+"%":v;
+  const rows=tasks.map(t=>{
+    const get=(data,g)=>data.find(r=>r[0]===t&&r[1]===g);
+    const a=sensitivity&&get(extra,left), b=sensitivity&&get(extra,right);
+    const x=(a||get(main,left))[key], y=(b||get(main,right))[key];
+    const d=value(x)==null||value(y)==null?null:value(x)-value(y);
+    return {t,x,y,d,updated:!!(a||b)};
+  });
+  const matched=rows.filter(r=>r.d!=null);
+  const delta=average(matched.map(r=>r.d))*scale;
+  const sides=["x","y"].map(k=>pass?rows.filter(r=>r[k]===true).length:
+    fixed(average(matched.map(r=>r[k]))*scale,key>=6?1:2)+(score?"%":""));
+  const n=[1,0,-1].map(s=>matched.filter(r=>Math.sign(r.d)===s).length);
+  const missing=rows.length-matched.length;
+  show("left",left);
+  show("right",right);
+  show("deltaLabel",left+" − "+right+" 平均差");
+  show("delta",signed(delta,2));
+  el("delta").className=delta>=0?"positive":"";
+  show("unit",unit);
+  show("included",pass?"预定任务":"双方都有结果");
+  show("count",matched.length+" / "+tasks.length);
+  show("averages",left+" 与 "+right);
+  show("means",sides.join(" / "));
+  show("measure",pass?"通过题数":score?"配对均值":"每题平均"+unit+"数");
+  show("signs",left+(score?" 胜 / 平 / 负":" 多 / 相同 / 少"));
+  show("record",n.join(" / "));
+  el("band").innerHTML=[...n,missing].map(v=>'<span style="flex:'+v+'"></span>').join("");
+  show("distribution",left+" 相比 "+right+"　较高 "+n[0]+"　相同 "+n[1]+"　较低 "+n[2]+(pass?"":"　缺少配对 "+missing));
+  let note;
+  if(pass)note="整题通过率以所选范围的全部 "+tasks.length+" 题为分母。标 † 的验收缺失按未通过计入差值。";
+  else if(score){
+    const limits=[0,1].map(v=>signed(100*average(rows.map(r=>(r.x??v)-(r.y??(1-v)))),2));
+    note="仅使用双方均有分数的任务。若缺失值在 0 至 1 之间，全组均差可在 "+limits.join(" 至 ")+" 个百分点之间。这个范围仅反映缺失值的影响。";
+  }else note="只比较双方都已冻结的对话。字符数按每题所有获答轮次累加。少问也可能源于格式错误或提前停止。";
+  show("note",note);
+  let check="";
+  if(score&&!pass&&matched.length>1){
+    const diffs=matched.map(r=>r.d);
+    const total=diffs.reduce((a,b)=>a+b,0);
+    const range=[Math.max(...diffs),Math.min(...diffs)].map(d=>signed(100*(total-d)/(diffs.length-1),2));
+    check="每次去掉一对有分数的任务，余下各题的均差为 "+range.join(" 至 ")+" 个百分点。此项检查只反映单题影响。";
+  }
+  show("leaveOne",check);
+  if(order===0)rows.sort((a,b)=>(b.d??-Infinity)-(a.d??-Infinity));
+  if(order===1)rows.sort((a,b)=>a.t.localeCompare(b.t));
+  const max=score?1:key===5?3:Math.max(1,...matched.map(r=>Math.abs(r.d)));
+  el("rows").innerHTML=rows.map(({t,x,y,d,updated})=>{
+    const cls=d==null?"missing":d<0?"neg":d>0?"pos":"";
+    const width=Math.abs(d)*50/max;
+    const bar=d==null?"":'<div class="axis"><span class="bar '+cls+'" style="width:'+width+'%;left:'+(50-(d<0?width:0))+'%"></span></div>';
+    return '<tr class="'+(d==null?"missing":"")+'"><th scope="row">'+t+(updated?" *":"")+'</th><td>'+display(x)+'</td><td>'+display(y)+
+      '</td><td>'+bar+'</td><td class="'+cls+'">'+(d==null?"—":signed(d*scale,score?2:0))+'</td></tr>';
+  }).join("");
+  show("source","差值为 "+left+" 减 "+right+"，横轴为 ±"+(max*scale)+" "+unit+"。"+
+    (sensitivity?"星号标记当前比较包含网络补测的任务。":"主分析保留首次缺失。横线表示没有可比数据。"));
+}
+document.querySelectorAll("select").forEach(s=>s.addEventListener("change",render));
+render();
+</script>
+</body>
+</html>

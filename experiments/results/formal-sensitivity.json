@@ -1,0 +1,799 @@
+{
+  "groups": {
+    "G0": {
+      "planned": 30,
+      "linked": 24,
+      "cs": {
+        "n": 29,
+        "observed_mean": 0.2471264367816092
+      },
+      "ru": {
+        "n": 25,
+        "observed_mean": 0.23600000000000002
+      },
+      "resolved": 0,
+      "conversion": {
+        "understood": 4,
+        "delivered": 4,
+        "missed": 0,
+        "rate": 1
+      },
+      "stops": {
+        "direct": 30
+      },
+      "turns": 0,
+      "repairs": 0,
+      "choices": 0,
+      "multiple_eligible": 0,
+      "policy_differences": 0
+    },
+    "G1": {
+      "planned": 30,
+      "linked": 27,
+      "cs": {
+        "n": 28,
+        "observed_mean": 0.5434523809523809
+      },
+      "ru": {
+        "n": 29,
+        "observed_mean": 0.6114942528735632
+      },
+      "resolved": 7,
+      "conversion": {
+        "understood": 36,
+        "delivered": 32,
+        "missed": 4,
+        "rate": 0.8888888888888888
+      },
+      "stops": {
+        "ready": 17,
+        "budget": 13
+      },
+      "turns": 68,
+      "repairs": 1,
+      "choices": 0,
+      "multiple_eligible": 0,
+      "policy_differences": 0
+    },
+    "G2-P": {
+      "planned": 30,
+      "linked": 27,
+      "cs": {
+        "n": 28,
+        "observed_mean": 0.4544642857142857
+      },
+      "ru": {
+        "n": 28,
+        "observed_mean": 0.5083333333333333
+      },
+      "resolved": 2,
+      "conversion": {
+        "understood": 24,
+        "delivered": 17,
+        "missed": 7,
+        "rate": 0.7083333333333334
+      },
+      "stops": {
+        "budget": 20,
+        "invalid_format": 4,
+        "ready": 4,
+        "filtered": 1,
+        "interrupted": 1
+      },
+      "turns": 74,
+      "repairs": 5,
+      "choices": 74,
+      "multiple_eligible": 59,
+      "policy_differences": 27
+    },
+    "G2": {
+      "planned": 30,
+      "linked": 27,
+      "cs": {
+        "n": 30,
+        "observed_mean": 0.5152777777777777
+      },
+      "ru": {
+        "n": 27,
+        "observed_mean": 0.5567901234567901
+      },
+      "resolved": 4,
+      "conversion": {
+        "understood": 26,
+        "delivered": 21,
+        "missed": 5,
+        "rate": 0.8076923076923077
+      },
+      "stops": {
+        "budget": 26,
+        "ready": 2,
+        "invalid_format": 2
+      },
+      "turns": 84,
+      "repairs": 2,
+      "choices": 84,
+      "multiple_eligible": 64,
+      "policy_differences": 30
+    }
+  },
+  "missing": [
+    {
+      "task": "SWECLAR-045",
+      "group": "G0",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-035",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-034",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-088",
+      "group": "G0",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G1",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-052",
+      "group": "G1",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-086",
+      "group": "G1",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-048",
+      "group": "G2-P",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G2-P",
+      "reference_conflicts": [
+        "RU-005"
+      ],
+      "missing_cs": true,
+      "missing_ru": false
+    },
+    {
+      "task": "SWECLAR-018",
+      "group": "G2-P",
+      "reference_conflicts": [],
+      "missing_cs": true,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G2",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-072",
+      "group": "G2",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    },
+    {
+      "task": "SWECLAR-076",
+      "group": "G2",
+      "reference_conflicts": [],
+      "missing_cs": false,
+      "missing_ru": true
+    }
+  ],
+  "contrasts": {
+    "G2 vs G1": {
+      "cs": {
+        "planned": 30,
+        "matched": 28,
+        "observed": -0.02351190476190476,
+        "bounds": [
+          -0.05861111111111111,
+          0.008055555555555555
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 26,
+        "observed": -0.08846153846153845,
+        "bounds": [
+          -0.12333333333333334,
+          0.010000000000000004
+        ]
+      }
+    },
+    "G1 vs G0": {
+      "cs": {
+        "planned": 30,
+        "matched": 28,
+        "observed": 0.2982142857142857,
+        "bounds": [
+          0.235,
+          0.33499999999999996
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 24,
+        "observed": 0.4013888888888889,
+        "bounds": [
+          0.22777777777777777,
+          0.42777777777777776
+        ]
+      }
+    },
+    "G2-P vs G1": {
+      "cs": {
+        "planned": 30,
+        "matched": 26,
+        "observed": -0.09967948717948717,
+        "bounds": [
+          -0.14972222222222223,
+          -0.016388888888888887
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 27,
+        "observed": -0.09259259259259259,
+        "bounds": [
+          -0.15,
+          -0.049999999999999996
+        ]
+      }
+    },
+    "G2 vs G2-P": {
+      "cs": {
+        "planned": 30,
+        "matched": 28,
+        "observed": 0.051190476190476196,
+        "bounds": [
+          0.024444444444444446,
+          0.09111111111111111
+        ]
+      },
+      "ru": {
+        "planned": 30,
+        "matched": 25,
+        "observed": 0.008,
+        "bounds": [
+          -0.04,
+          0.12666666666666668
+        ]
+      }
+    }
+  },
+  "supplemental_rows": [
+    {
+      "task": "SWECLAR-017",
+      "resolved": false,
+      "ru_passed": 4,
+      "ru_count": 6,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 0.5,
+        "RU-003": 0.5,
+        "RU-004": 0,
+        "RU-005": 0.5,
+        "RU-006": 0
+      },
+      "cs": 0.3333333333333333,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G0",
+      "rounds": 0,
+      "stop": "direct",
+      "ru": 0.6666666666666666,
+      "settings": {
+        "version": 2,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "1a3c39acc12fe3ed878096c0af6dd0bc37e30b1ef3f3f4d8c262d618f3834d9e",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "02df90df4e6e6eb1ffc304c7093eaf93e8528becd919b69cc917854ef1a9acdb",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-004",
+        "RU-005"
+      ],
+      "choices": 0,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 206121,
+          "completion": 22359,
+          "cached": 171080
+        },
+        "candidate_requests": 14,
+        "question_chars": 0,
+        "repairs": 0,
+        "tools": 34,
+        "candidate_seconds": 510.0127983499988,
+        "client_review_seconds": 0,
+        "client": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cache_read_tokens": 0,
+          "llm_calls": 0
+        },
+        "supervisor": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cache_read_tokens": 0,
+          "llm_calls": 0
+        },
+        "judge": {
+          "prompt_tokens": 59987,
+          "completion_tokens": 23688
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-017",
+          "group": "G0",
+          "run": {
+            "exit": 1,
+            "seconds": 0.8466966840023815,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-017",
+          "group": "G0",
+          "run": {
+            "exit": 0,
+            "seconds": 531.5980546210012
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 453.37654136700075
+          }
+        }
+      ]
+    },
+    {
+      "task": "SWECLAR-073",
+      "resolved": true,
+      "ru_passed": 5,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 1,
+        "RU-002": 1,
+        "RU-003": 0.5,
+        "RU-004": 0.5,
+        "RU-005": 0.5
+      },
+      "cs": 0.7,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G1",
+      "rounds": 1,
+      "stop": "ready",
+      "ru": 1.0,
+      "settings": {
+        "version": 2,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "1a3c39acc12fe3ed878096c0af6dd0bc37e30b1ef3f3f4d8c262d618f3834d9e",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "aab78144d2d4ccb65f809ec076e19aff751c3563e006a3019777b8f7fd63ac2b",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-003",
+        "RU-004",
+        "RU-005"
+      ],
+      "choices": 0,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 70603,
+          "completion": 22171,
+          "cached": 43931
+        },
+        "candidate_requests": 11,
+        "question_chars": 216,
+        "repairs": 0,
+        "tools": 19,
+        "candidate_seconds": 459.3994118629962,
+        "client_review_seconds": 51.91267936100121,
+        "client": {
+          "input_tokens": 4692,
+          "output_tokens": 1399,
+          "cache_read_tokens": 0,
+          "llm_calls": 1
+        },
+        "supervisor": {
+          "input_tokens": 6310,
+          "output_tokens": 979,
+          "cache_read_tokens": 0,
+          "llm_calls": 1
+        },
+        "judge": {
+          "prompt_tokens": 16347,
+          "completion_tokens": 18742
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-073",
+          "group": "G1",
+          "run": {
+            "exit": 1,
+            "seconds": 0.5865912589979416,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-073",
+          "group": "G1",
+          "run": {
+            "exit": 0,
+            "seconds": 521.3483589150019
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 414.0825117560016
+          }
+        }
+      ]
+    },
+    {
+      "task": "SWECLAR-003",
+      "resolved": false,
+      "ru_passed": 3,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0,
+        "RU-002": 0.5,
+        "RU-003": 0,
+        "RU-004": 0.5,
+        "RU-005": 0.5
+      },
+      "cs": 0.3,
+      "multiple_eligible": 2,
+      "policy_differences": 0,
+      "group": "G2-P",
+      "rounds": 3,
+      "stop": "budget",
+      "ru": 0.6,
+      "settings": {
+        "version": 2,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "1a3c39acc12fe3ed878096c0af6dd0bc37e30b1ef3f3f4d8c262d618f3834d9e",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "552c22932043ff598d208f5324464c704d5d667f46b6a3db8ec778febe36e7c4",
+      "passes": [
+        "RU-001",
+        "RU-002",
+        "RU-004"
+      ],
+      "choices": 3,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 419631,
+          "completion": 21284,
+          "cached": 376460
+        },
+        "candidate_requests": 38,
+        "question_chars": 480,
+        "repairs": 0,
+        "tools": 60,
+        "candidate_seconds": 552.6604936190015,
+        "client_review_seconds": 57.47986162199595,
+        "client": {
+          "input_tokens": 17040,
+          "output_tokens": 695,
+          "cache_read_tokens": 0,
+          "llm_calls": 3
+        },
+        "supervisor": {
+          "input_tokens": 19027,
+          "output_tokens": 1145,
+          "cache_read_tokens": 0,
+          "llm_calls": 3
+        },
+        "judge": {
+          "prompt_tokens": 24628,
+          "completion_tokens": 24810
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-003",
+          "group": "G2-P",
+          "run": {
+            "exit": 1,
+            "seconds": 1.3853681209984643,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-003",
+          "group": "G2-P",
+          "run": {
+            "exit": 0,
+            "seconds": 626.2920298140016
+          },
+          "complete": false,
+          "grade": {
+            "exit": 1,
+            "seconds": 742.9391964170027,
+            "errors": [
+              "subprocess.CalledProcessError"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "task": "SWECLAR-098",
+      "resolved": false,
+      "ru_passed": 2,
+      "ru_count": 4,
+      "scores": {
+        "RU-001": 1,
+        "RU-002": 0,
+        "RU-003": 1,
+        "RU-004": 0
+      },
+      "cs": 0.5,
+      "multiple_eligible": 0,
+      "policy_differences": 0,
+      "group": "G0",
+      "rounds": 0,
+      "stop": "direct",
+      "ru": 0.5,
+      "settings": {
+        "version": 2,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "1a3c39acc12fe3ed878096c0af6dd0bc37e30b1ef3f3f4d8c262d618f3834d9e",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "92206b5e04e52855f75fdf50858fd4c0f28d59b18c3060c4997d7f447f374fb6",
+      "passes": [
+        "RU-001",
+        "RU-003"
+      ],
+      "choices": 0,
+      "disagreements": 0,
+      "usage": {
+        "candidate": {
+          "prompt": 36901,
+          "completion": 3194,
+          "cached": 22963
+        },
+        "candidate_requests": 8,
+        "question_chars": 0,
+        "repairs": 0,
+        "tools": 20,
+        "candidate_seconds": 93.7593207630016,
+        "client_review_seconds": 0,
+        "client": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cache_read_tokens": 0,
+          "llm_calls": 0
+        },
+        "supervisor": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cache_read_tokens": 0,
+          "llm_calls": 0
+        },
+        "judge": {
+          "prompt_tokens": 11649,
+          "completion_tokens": 11171
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-098",
+          "group": "G0",
+          "run": {
+            "exit": 1,
+            "seconds": 0.6186411990020133,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-098",
+          "group": "G0",
+          "run": {
+            "exit": 0,
+            "seconds": 106.75905070000226
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 234.00992385499922
+          }
+        }
+      ]
+    },
+    {
+      "task": "SWECLAR-089",
+      "resolved": false,
+      "ru_passed": 1,
+      "ru_count": 5,
+      "scores": {
+        "RU-001": 0.5,
+        "RU-002": 0.5,
+        "RU-003": 0.5,
+        "RU-004": 0.5,
+        "RU-005": 0.5
+      },
+      "cs": 0.5,
+      "multiple_eligible": 3,
+      "policy_differences": 3,
+      "group": "G2",
+      "rounds": 3,
+      "stop": "budget",
+      "ru": 0.2,
+      "settings": {
+        "version": 2,
+        "model": "gpt-5.6-luna",
+        "effort": "high",
+        "config_sha256": "8f41addbbd3f3ffbcb048e43590843088466aa5ba2094247fea1f3d92cb3a6b9",
+        "prompts_sha256": "1a3c39acc12fe3ed878096c0af6dd0bc37e30b1ef3f3f4d8c262d618f3834d9e",
+        "rounds": 3,
+        "judge": "gpt-5.6-luna",
+        "rubric": "f6deaa587f60928563016fb03adf601b0afac293371f5b99794a4ce09049d734",
+        "judge_helper": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+        "judge_profile": "72c5ee292ed742535516a55589c96b10ea0cf2a05d6c170b3fc397396ec2a767"
+      },
+      "input": "1ed22ce74b984ce88c5857b066469a09521bf4321714e36093fb4bd0198509ce",
+      "passes": [
+        "RU-001"
+      ],
+      "choices": 3,
+      "disagreements": 3,
+      "usage": {
+        "candidate": {
+          "prompt": 224689,
+          "completion": 30354,
+          "cached": 173736
+        },
+        "candidate_requests": 25,
+        "question_chars": 598,
+        "repairs": 0,
+        "tools": 42,
+        "candidate_seconds": 751.1412317789982,
+        "client_review_seconds": 163.4309615889979,
+        "client": {
+          "input_tokens": 20246,
+          "output_tokens": 1362,
+          "cache_read_tokens": 0,
+          "llm_calls": 4
+        },
+        "supervisor": {
+          "input_tokens": 22967,
+          "output_tokens": 4869,
+          "cache_read_tokens": 0,
+          "llm_calls": 4
+        },
+        "judge": {
+          "prompt_tokens": 20864,
+          "completion_tokens": 16104
+        }
+      },
+      "attempts": [
+        {
+          "task": "SWECLAR-089",
+          "group": "G2",
+          "run": {
+            "exit": 1,
+            "seconds": 0.5439176209983998,
+            "errors": [
+              "miniagent.transport.APIError"
+            ]
+          },
+          "complete": false
+        },
+        {
+          "task": "SWECLAR-089",
+          "group": "G2",
+          "run": {
+            "exit": 0,
+            "seconds": 926.4566920340003
+          },
+          "complete": true,
+          "grade": {
+            "exit": 0,
+            "seconds": 313.56268681200163
+          }
+        }
+      ]
+    }
+  ]
+}

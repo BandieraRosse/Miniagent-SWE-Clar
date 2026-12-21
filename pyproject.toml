@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mini-agent-harness"
+version = "0.5.3"
+description = "A lightweight, inspectable terminal coding agent"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["prompt-toolkit>=3.0.43,<4", "ruamel.yaml==0.19.1"]
+
+[project.optional-dependencies]
+terminal = []
+pdf = ["pypdf>=5"]
+dev = ["lizard==1.26.1", "ruff==0.12.12", "coverage==7.10.6"]
+
+[project.scripts]
+miniagent = "miniagent.cli:main"
+
+[tool.setuptools]
+packages = ["miniagent", "miniagent.tools", "miniagent.clarification"]
+
+[tool.setuptools.package-data]
+miniagent = ["web_assets/*", "prompts/*.md", "system_skills/*/SKILL.md"]
+
+[tool.coverage.run]
+source = ["miniagent"]
+branch = true
+
+[tool.ruff]
+target-version = "py310"

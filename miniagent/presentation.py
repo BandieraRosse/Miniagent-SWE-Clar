@@ -1,0 +1,500 @@
+"""Pure tool transcript rendering; callers redact and sanitize every value first.
+
+Compact output follows Codex's activity cells: an action, status, and a short
+output preview. Expanded output displays meaningful inputs and returned content.
+The tuples work with prompt_toolkit, but this module needs only the stdlib.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+import unicodedata
+
+
+def terminal_text(value):
+    value = re.sub(r'\x1b\][^\x07]*(?:\x07|\x1b\\)', '', str(value))
+    value = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', value)
+    return ''.join(c for c in value if c in '\n\t' or ord(c) >= 32 and not 127 <= ord(c) <= 159)
+
+
+@dataclass
+class ToolRecord:
+    name: str
+    args: dict
+    result: dict | None = None
+    review: str | None = None
+    live_status: dict | None = None
+    status_provider: object = None
+    latest_result: dict | None = None
+    compact_hidden: bool = False
+    linked_poll: bool = False
+    call_id: str | None = None
+    preview_arguments: str = ""
+    interrupted: bool = False
+    streaming: bool = False
+    result_tokens: int | None = None
+    poll_tokens: int = 0
+    group: int = 0
+    elapsed: float | None = None
+    expanded: bool = False
+
+
+def _clip(text, limit):
+    """Keep both ends of paths and diagnostics within a terminal cell budget."""
+    def cells(c):
+        if unicodedata.combining(c):
+            return 0
+        return 2 if unicodedata.east_asian_width(c) in "WF" else 4 if c == "\t" else 1
+
+    def take(chars, budget):
+        for char in chars:
+            budget -= cells(char)
+            if budget < 0:
+                break
+            yield char
+
+    if len(text) <= limit and sum(map(cells, text)) <= limit:
+        return text
+    left = limit // 2
+    return "".join(take(text, left)) + "…" + "".join(take(reversed(text), limit - left - 1))[::-1]
+
+
+def _short(value, limit=160):
+    return _clip(" ".join(str(value).splitlines()), limit)
+
+
+_DIAGNOSTIC = re.compile(
+    r"\b(?:fail(?:ed|ure)?|\w*error|\w*exception|fatal|panic|denied|not found)\b"
+    r"|错误|失败|异常|拒绝|找不到", re.I)
+_LOCATION = re.compile(r'File ".+", line \d+|:\d+(?::\d+)?:?\s|^\s*--> ')
+
+
+def _failure_lines(lines):
+    indices = [i for i, line in enumerate(lines) if line.strip()]
+    errors = [i for i in indices if _DIAGNOSTIC.search(lines[i])]
+    locations = [i for i in indices if _LOCATION.search(lines[i])]
+    candidates = errors + locations
+    if candidates:
+        context = [j for i in candidates for j in (i - 1, i + 1) if 0 <= j < len(lines)]
+        candidates = errors[-3:] + locations[-1:] + errors[:-3][::-1] + context + indices
+    else:
+        candidates = indices[:2] + indices[-2:]
+    chosen = {}
+    for i in candidates:
+        if lines[i].strip():
+            chosen.setdefault(lines[i], i)
+        if len(chosen) == 4:
+            break
+    return [lines[i] for i in sorted(chosen.values())]
+
+
+def _diff_style(line):
+    if line.startswith(("--- ", "+++ ", "@@", "diff --git ")):
+        return "class:diff.header"
+    if line.startswith("+"):
+        return "class:diff.add"
+    if line.startswith("-"):
+        return "class:diff.remove"
+    return "class:tool.muted"
+
+
+def _diff_counts(diff):
+    lines = diff.splitlines()
+    added = sum(line.startswith("+") and not line.startswith("+++ ") for line in lines)
+    removed = sum(line.startswith("-") and not line.startswith("--- ") for line in lines)
+    return added, removed
+
+
+def _edit_paths(record):
+    result = record.result or {}
+    paths = [item.get("path", "?") if isinstance(item, dict) else str(item)
+             for item in result.get("files", [])]
+    if not paths:
+        paths = [line[6:].split("\t", 1)[0] for line in str(record.args.get("patch", "")).splitlines()
+                 if line.startswith("+++ b/")]
+    return ", ".join(paths) or str(result.get("path", record.args.get("path", "files")))
+
+
+def _search_heading(name, args, result, path):
+    field, label, noun = {
+        "search_text": ("matches", "Regex" if args.get("regex") else "Search", "matches"),
+        "find_files": ("files", "Find", "files"),
+        "list_directory": ("entries", "List", "entries"),
+    }[name]
+    if name == "search_text" and args.get("files_only"):
+        field, noun = "files", "files"
+    query = " | ".join(map(str, args["queries"])) if isinstance(args.get("queries"), list) else args.get("query", args.get("pattern", "*"))
+    title = label if name == "list_directory" else f"{label} {_short(query)} in"
+    suffix = f" · {len(result.get(field, []))} {noun} returned" if result.get("ok") else ""
+    return title, _short(path), suffix
+
+
+def _heading(record, width):
+    args, result = record.args, record.result or {}
+    path = result.get("path", args.get("path", "."))
+    name = record.name
+    if record.streaming and not args:
+        return _short(name), "", ""
+    if name in {"search_corpus", "read_document"}:
+        count = len(result.get("results", []))
+        return "Corpus", _short(str(args.get("corpus", "")) + " " + str(args.get("query", ""))), (
+            f" · {result.get('mode', 'read')} · {count} 个片段" if result.get("ok") else "")
+    if name in {"web_search", "web_fetch"}:
+        return _web_heading(name, args, result)
+    if name == "read_file":
+        return _read_heading(args, result, path)
+    if name in {"search_text", "find_files", "list_directory"}:
+        return _search_heading(name, args, result, path)
+    return _action_heading(record, width, path)
+
+
+def _web_heading(name, args, result):
+    if name == "web_search":
+        count = len(result.get("results", []))
+        engine = {"bing": "Bing", "exa": "Exa", "google": "Google", "native": "厂商"}.get(result.get("provider"), "")
+        if not result.get("ok"):
+            suffix = ""
+        elif not count and result.get("provider") == "native":
+            suffix = " · 未返回来源"
+        else:
+            suffix = f" · {count} 条结果"
+        return "Web search" + (f" · {engine}" if engine else ""), _short(args.get("query", "")), suffix
+    count = len(result.get("content", ""))
+    return "Fetch", _short(result.get("url", args.get("url", ""))), f" · {count} chars" if result.get("ok") else ""
+
+
+def _read_heading(args, result, path):
+    title = ""
+    if result.get("ok"):
+        lines = str(result.get("content", "")).splitlines()
+        start = result.get("offset", args.get("offset", 1))
+        title += f" · lines {start}–{start + len(lines) - 1}" if lines else " · empty"
+        if "total_lines" in result:
+            title += f" / {result['total_lines']}"
+    return "Read", _short(path), title
+
+
+def _action_heading(record, width, path):
+    name, args, result = record.name, record.args, record.result or {}
+    if name == "list_symbols":
+        suffix = f" · {len(result.get('symbols', []))} returned" if result.get("ok") else ""
+        return "Symbols", _short(path), suffix
+    if name in {"create_file", "replace_text", "apply_patch"}:
+        title = ""
+        diff = record.review or result.get("diff") or args.get("patch", "")
+        if diff:
+            added, removed = _diff_counts(diff)
+            title += f" · +{added} −{removed}"
+        if result.get("changed") is False:
+            title += " · no changes"
+        return ("Create" if name == "create_file" else "Edit", _short(_edit_paths(record)), title)
+    if name == "run_command":
+        command = _short(args.get("command", ""), max(12, width - 24))
+        return "Run", "", " " + command if command else ""
+    if name in {"poll_command", "cancel_command"}:
+        return ("Poll" if name == "poll_command" else "Cancel", "", " " + _short(args.get("job_id", "")))
+    return _short(name), "", ""
+
+
+def _limitations(result, name=""):
+    if result.get("output_limit_reached"):
+        yield "输出达到捕获上限；已保留开头和最新尾部，中间部分未保留。"
+    elif result.get("has_more"):
+        yield "工具输出已分页；仍有后续输出，可继续 poll_command。"
+    elif result.get("output_mode") == "tail" and result.get("truncated"):
+        yield "仅显示最新输出；可用页模式查看前面的日志。"
+    elif result.get("truncated"):
+        if name == "read_file":
+            yield "本次仅读取部分文件；剩余内容可继续读取。"
+        else:
+            yield "工具返回内容已截断；详细模式仅包含本次返回内容。"
+    if result.get("scan_truncated"):
+        yield "搜索范围达到扫描上限。"
+    if result.get("diff_truncated"):
+        yield "工具返回的 diff 已截断。"
+    if result.get("skipped_files"):
+        yield f"跳过 {result['skipped_files']} 个无法读取的文件。"
+    if result.get("skipped_directories"):
+        yield f"跳过 {result['skipped_directories']} 个无法扫描的目录。"
+    if result.get("partial_write"):
+        yield "部分文件已写入：" + ", ".join(result.get("applied_files", []))
+    if result.get("skipped_range"):
+        yield "请求的部分日志已不可用，已跳到下一段保留输出。"
+
+
+def _block(title, text, *, diff=False, style=""):
+    fragments = [("class:tool.muted", f"  {title}\n")]
+    for line in str(text).removesuffix("\n").split("\n"):
+        fragments.append((_diff_style(line) if diff else style, "    " + line + "\n"))
+    return fragments
+
+
+def _tool_details(record, result):
+    name, args = record.name, record.args
+    if name in {"search_corpus", "read_document"}:
+        from .documents import citation
+        for row in result.get("results", []):
+            yield from _block(citation(row), row["text"])
+        return
+    if name in ("web_search", "web_fetch"):
+        yield from _block("联网请求", record.review or args.get("query") or args.get("url", ""))
+        if result.get("queries_used"):
+            yield from _block("搜索词", "\n".join(str(q) for q in result["queries_used"]))
+        if result.get("summary"):
+            yield from _block("搜索摘要", result["summary"])
+        for row in result.get("results", []):
+            title = row.get("title") or row.get("url", "")
+            body = row.get("url", "") + ("\n" + row["snippet"] if row.get("snippet") else "")
+            yield from _block(title, body)
+        if result.get("content"):
+            yield from _block(result.get("title") or "网页内容", result["content"])
+        return
+    yield from _details(record, result)
+
+
+def _details(record, result):
+    name, args = record.name, record.args
+    if name == "run_command" and isinstance(args.get("command"), str) and args["command"]:
+        yield from _block("命令", args["command"])
+    if name in {"search_text", "find_files"}:
+        terms = args.get("queries") or [args.get("query", args.get("pattern", "*"))]
+        if isinstance(terms, list):
+            yield from _block("搜索词" if name == "search_text" else "匹配模式", "\n".join(map(str, terms)))
+    if name in {"read_file", "search_text", "find_files", "list_directory", "list_symbols"}:
+        yield from _block("路径", result.get("path", args.get("path", ".")), style="class:path")
+    if name in {"apply_patch", "replace_text", "create_file"}:
+        yield from _block("路径", _edit_paths(record), style="class:path")
+    for key, label in (("content", "文件内容" if name == "read_file" else "内容"),
+                       ("output", "输出"), ("output_tail", "最新输出尾部（与前部不连续）")):
+        if isinstance(result.get(key), str) and result[key]:
+            yield from _block(label, result[key])
+    for key, label in (("entries", "目录内容"), ("files", "文件列表"),
+                       ("matches", "搜索结果"), ("symbols", "符号列表")):
+        if not isinstance(result.get(key), list) or (key == "files" and name == "apply_patch"):
+            continue
+        yield "class:tool.muted", f"  {label}\n"
+        if not result[key]:
+            yield "class:tool.muted", "    （无结果）\n"
+        for item in result[key]:
+            if isinstance(item, str):
+                yield "class:path", f"    {item}\n"
+            elif key == "entries" and isinstance(item, dict) and "path" in item:
+                yield "class:path", f"    {item['path']}" + ("/\n" if item.get("type") == "directory" else "\n")
+            elif key == "matches" and isinstance(item, dict) and "path" in item:
+                yield "class:path", f"    {item['path']}"
+                yield "class:tool.muted", f":{item.get('line', '?')}  "
+                yield "", str(item.get("text", ""))
+                yield "class:tool.muted", "（行已截断）\n" if item.get("line_truncated") else "\n"
+                for row in item.get("context", []) or []:
+                    if not isinstance(row, dict):
+                        continue
+                    yield "class:tool.muted", f"      {row.get('line', '?')}: "
+                    yield "", f"{row.get('text', '')}\n"
+            elif key == "symbols" and isinstance(item, (list, tuple)) and len(item) == 4:
+                symbol, kind, start, end = item
+                yield "", f"    {symbol}"
+                yield "class:tool.muted", f" · {'类' if kind == 'class' else '函数'} · {start}–{end} 行\n"
+    diff = record.review or result.get("diff") or (args.get("patch") if name == "apply_patch" else None)
+    if diff:
+        yield from _block("变更预览" if record.review else "变更", diff, diff=True)
+
+
+def _tool_heading(record, width, state, failed, running, result):
+    action, path, suffix = _heading(record, width)
+    fragments = [(f"class:tool.{state}", "• "), ("class:tool.command", action)]
+    if path:
+        fragments.extend([("", " "), ("class:path", _clip(path, max(12, width - 24)))])
+    if suffix:
+        fragments.append(("" if record.name == "run_command" else "class:tool.muted", suffix))
+    status = "失败" if failed else "生成中" if record.streaming else "执行中" if running else "完成"
+    if result.get("status") in {"timed_out", "cancelled"}:
+        status = {"timed_out": "超时", "cancelled": "已取消"}[result["status"]]
+    if result.get("denied") or result.get("declined"):
+        status = "已拒绝"
+    if record.interrupted:
+        status = "已中断"
+    fragments.append((f"class:tool.{state}", f" · {status}"))
+    return fragments
+
+
+def _execution_info(record, result, running, detailed, state):
+    fragments = []
+    if running and record.name == "run_command" and result.get("job_id"):
+        fragments.append(("class:tool.muted", f" · {result['job_id']}"))
+    if result.get("exit_code") is not None:
+        fragments.append((f"class:tool.{state}", f" · exit {result['exit_code']}"))
+    elapsed = result.get("elapsed", record.elapsed)
+    if elapsed is not None:
+        duration = f"{elapsed:.2f}" if type(elapsed) in (int, float) else str(elapsed)
+        fragments.append(("class:tool.muted", f" · {duration}s"))
+    if record.result_tokens is not None:
+        polls = 0 if detailed else record.poll_tokens
+        label = "含后续工具结果" if polls else "结果"
+        fragments.append(("class:tool.muted", f" · {label} ≈{record.result_tokens + polls:,} tokens"))
+    if result.get("timeout") is not None and (running or detailed):
+        fragments.append(("class:tool.muted", f" · 总时限 {result['timeout']:g}s"))
+    if result.get("status") == "running" and result.get("remaining") is not None:
+        fragments.append(("class:tool.muted", f" · 剩余 {result['remaining']:g}s"))
+    return fragments
+
+
+def _directory(record, result, detailed):
+    cwd = str(result.get("cwd", record.args.get("cwd", ".")))
+    command = record.name in {"run_command", "poll_command", "cancel_command"}
+    if not detailed and command and record.args.get("cwd") not in (None, "", "."):
+        return [("class:tool.muted", f" · {_short(record.args['cwd'], 32)}")]
+    if command and not record.streaming and detailed:
+        return [("class:tool.muted", f"\n  工作目录: {cwd}")]
+    return []
+
+
+def _visible_lines(lines, failed, width, interactive):
+    fragments = []
+    visible = lines[-3:]
+    if failed:
+        visible = [line for line in _failure_lines(lines) if line not in visible] + visible
+    omitted = len(lines) - len(visible)
+    style = "class:tool.error" if failed else "class:tool.muted"
+    clipped = [_short(line, max(8, width - 4)) for line in visible]
+    if omitted or clipped != visible:
+        label = f"{omitted} 行" if omitted else "长行"
+        if interactive:
+            fragments.append(("class:fold", f" · {label}已折叠"))
+        else:
+            fragments.append(("class:fold", f"  ▸ {label}已折叠（启动时加 --verbose 查看详情）\n"))
+    for line in clipped:
+        fragments.append((style, "  │ " + line + "\n"))
+    return fragments
+
+
+def _output_preview(result, failed, generic_exit, width, interactive):
+    fragments = []
+    if result.get("output") or result.get("output_tail"):
+        if result.get("output_tail"):
+            fragments.append(("class:tool.muted", "  输出含首尾两段（分页不连续）\n"))
+        lines = str(result.get("output") or "").splitlines()
+        lines.extend(str(result.get("output_tail") or "").splitlines())
+        fragments.extend(_visible_lines(lines, failed, width, interactive))
+    elif failed and result.get("exit_code") is not None and (generic_exit or not result.get("error")):
+        fragments.append(("class:tool.muted", "  （无输出）\n"))
+    return fragments
+
+
+def _tool_state(record, detailed):
+    latest = {} if detailed else (record.latest_result or {})
+    result = {**(record.result or {}), **latest, **(record.live_status or {})}
+    failed = record.interrupted or result.get("ok") is False or result.get("exit_code") not in (None, 0)
+    running = record.streaming or not failed and (
+        (record.result is None and not record.live_status) or result.get("status") == "running")
+    state = "error" if failed else "running" if running else "success"
+    return result, failed, running, state
+
+
+def _file_preview(record, result, width, interactive):
+    if not interactive:
+        return []
+    if record.name not in {"read_file", "search_text", "find_files", "list_directory", "list_symbols"}:
+        return []
+    if record.name == "read_file":
+        lines = str(result.get("content") or "").splitlines()
+    else:
+        lines = []
+        items = next((result[k] for k in ("matches", "files", "entries", "symbols") if result.get(k)), [])
+        for item in items:
+            if isinstance(item, str):
+                lines.append(item)
+            elif isinstance(item, dict) and "path" in item:
+                suffix = f":{item['line']}  {item.get('text', '')}" if "line" in item else ""
+                lines.append(str(item["path"]) + suffix)
+            elif isinstance(item, (list, tuple)) and len(item) == 4:
+                lines.append(f"{item[0]} · {item[2]}–{item[3]} 行")
+    return _visible_lines(lines, False, width, True)
+
+
+def _web_preview(record, result, width, interactive):
+    if not interactive or record.name not in {"web_search", "web_fetch"} or not result.get("ok"):
+        return []
+    if record.name == "web_fetch":
+        lines = str(result.get("content") or "").splitlines()
+    else:
+        lines = []
+        if result.get("summary"):
+            lines.extend(str(result["summary"]).splitlines())
+        for row in result.get("results", []):
+            title = str(row.get("title") or "").strip()
+            url = str(row.get("url") or "").strip()
+            lines.append(f"{title} · {url}" if title and url and title != url else title or url)
+    return _visible_lines(lines, False, width, True) if lines else []
+
+
+SEARCH_PROGRESS = "模型正在使用厂商自带搜索"
+
+
+def search_note_record(notes, group=0) -> ToolRecord | None:
+    """Build a collapsible web_search ToolRecord from native search_notes metadata."""
+    if not notes:
+        return None
+    query, results = "", []
+    for note in notes:
+        if note.startswith("模型调用了厂商自带搜索"):
+            query = note.partition(" · ")[2].strip()
+        elif note.startswith("来源 · "):
+            rest = note[len("来源 · "):].strip()
+            title, _, url = rest.rpartition(" ")
+            if url.startswith(("https://", "http://")):
+                results.append({"title": title.strip() or url, "url": url, "snippet": ""})
+            elif rest:
+                results.append({"title": rest, "url": rest, "snippet": ""})
+    queries = [q.strip() for q in query.split("、") if q.strip()] if query else []
+    return ToolRecord(
+        "web_search",
+        {"query": query},
+        {"ok": True, "provider": "native", "queries_used": queries, "results": results},
+        group=group,
+    )
+
+
+def _tool_body(record, result, detailed, failed, width, interactive):
+    fragments = []
+    generic_exit = result.get("error_code") == "COMMAND_FAILED" and result.get("exit_code") is not None
+    if result.get("error") and (detailed or not generic_exit):
+        error = result["error"] if detailed else _short(result["error"], max(8, width - 4))
+        fragments.extend(_block("错误", error, style="class:tool.error"))
+    if detailed and record.preview_arguments:
+        fragments.extend(_block("已接收参数", record.preview_arguments))
+    if detailed and not record.streaming:
+        fragments.extend(_tool_details(record, result))
+    elif not detailed:
+        fragments.extend(_file_preview(record, result, width, interactive))
+        fragments.extend(_web_preview(record, result, width, interactive))
+        fragments.extend(_output_preview(result, failed, generic_exit, width, interactive))
+    hint = result.get("guidance") or result.get("next_action")
+    if hint and (detailed or not generic_exit):
+        fragments.extend(_block("提示", hint))
+    return fragments
+
+
+def poll_summary(record, width):
+    """Show the poll outcome when the original command already displays its output."""
+    result, failed, running, state = _tool_state(record, False)
+    yield from _tool_heading(record, width, state, failed, running, result)
+    if result.get("exit_code") is not None:
+        yield f"class:tool.{state}", f" · exit {result['exit_code']}"
+    yield "", "\n"
+
+
+def tool_fragments(record: ToolRecord, detailed=False, *, width=100, interactive=True) -> list[tuple[str, str]]:
+    """Render one stored tool call; never redact, mutate, or discard its data."""
+    result, failed, running, state = _tool_state(record, detailed)
+    fragments = _tool_heading(record, width, state, failed, running, result)
+    fragments.extend(_execution_info(record, result, running, detailed, state))
+    body = _tool_body(record, result, detailed, failed, width, interactive)
+    fragments.extend(_directory(record, result, detailed))
+    if interactive and not detailed:
+        fragments.extend(part for part in body if part[0] == "class:fold")
+        body = [part for part in body if part[0] != "class:fold"]
+    fragments.append(("", "\n"))
+    fragments.extend(body)
+    for notice in _limitations(result, record.name):
+        fragments.append(("class:tool.muted", "  " + notice + "\n"))
+    return fragments

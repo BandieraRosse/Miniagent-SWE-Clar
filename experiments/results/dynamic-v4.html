@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>MiniAgent · 19 题独立验证</title>
+<style>
+:root{--ink:#172b3d;--muted:#526777;--rule:#d5e0e5;--pos:#087568;--neg:#ae461d;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f6f7;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:32px 4%}
+header{border-top:4px solid var(--ink);padding:17px 0 14px}
+small{letter-spacing:.12em;font-size:12px;color:var(--muted);font-weight:700}
+h1{font-size:clamp(22px,3.3vw,34px);margin:.18em 0;line-height:1.4;letter-spacing:-.02em}
+p{margin:.45em 0}header p,footer,.note{color:var(--muted)}
+form,.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+label{font-weight:600;color:var(--muted);font-size:13px}
+select{width:100%;margin-top:4px;line-height:1.5;font-family:inherit;font-size:15px;color:var(--ink);border:1px solid #abbcc8;background:#fff;border-radius:5px;padding:9px 6px}
+select:focus-visible{outline:3px solid #479c9a;outline-offset:3px}
+.summary{margin-top:20px;background:var(--ink);color:#d9e5ed;padding:16px 21px;border-radius:6px;font-size:13px}
+.summary strong{display:block;color:white;line-height:1.25;font-size:clamp(21px,2.4vw,28px);margin:4px 0}
+#delta{color:#ffca9a}#delta.positive{color:#88e3c9}
+.note{margin:12px 0;font-size:14px}
+table{width:100%;text-align:right;background:var(--paper);border-collapse:separate;border-spacing:0;line-height:1.4;font-size:14px}
+thead th{background:#e1e9ee;position:sticky;top:0;z-index:1;white-space:nowrap}
+td,th{padding:6px 13px;border-bottom:1px solid #e3e9ec}
+th:first-child{text-align:left}tbody th{font-weight:500}td:last-child{font-weight:650}
+td:first-of-type,td:nth-of-type(2),td:last-child{width:14%}
+th.plot{text-align:center;width:45%}.plot span{display:inline-block;margin:0 8px}
+.axis{height:16px;position:relative;background:linear-gradient(to right,transparent 49.8%,#81949f 49.8% 50.2%,transparent 50.2%)}
+.bar{position:absolute;top:2px;height:12px;border-radius:2px;background:currentColor}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.missing{background:#f1f3f5;color:#647482}
+tbody tr:hover{background:#e0f2ef}#source{font-size:13px;color:var(--muted)}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:22px;padding-top:12px;border-top:2px solid var(--ink)}
+h2{font-size:17px;margin:.35em 0}footer{font-size:13px;margin-top:20px}
+@media(max-width:760px){
+ main{padding:18px 3%}form,.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .summary{padding:14px}.summary strong{font-size:21px}#means{font-size:clamp(14px,4vw,21px);line-height:1.65}select{font-size:14px;padding:8px 3px}
+ td,th{padding:6px 3px;font-size:12px}.plot span{margin:0 2px}th.plot{width:33%}
+ aside{grid-template-columns:1fr;gap:8px}header p{font-size:14px}
+}
+@media print{body{background:white}main{padding:0}header{padding:4px 0}td,th{padding:2px 6px}*{print-color-adjust:exact}footer{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>MINIAGENT　/　SWE-CLAR　 ·　协议 4</small>
+<h1>动态复核能选出更好的澄清问题吗？</h1>
+<p>19 道独立任务，每题最多三轮。对比动态复核 G2-D、自由澄清 G1 和固定排序 G2。所有组均使用 gpt-5.6-luna。</p>
+</header>
+<form>
+<label>比较组<select id="base"><option value="G1">G1 · 自由澄清</option><option value="G2">G2 · 固定排序</option></select></label>
+<label>指标<select id="metric"><option>需求理解分 CS</option><option>需求单元通过率 RU</option><option>整题通过率 IS</option><option>获答轮数</option><option>每题提问字符</option><option>每题回复字符</option></select></label>
+<label>数据范围<select id="sourceMode"><option>主分析 · 首次运行</option><option>敏感性分析 · 含补测</option></select></label>
+<label>任务顺序<select id="order"><option>差值从高到低</option><option>任务编号</option><option>原定顺序</option></select></label>
+</form>
+<section aria-live="polite" aria-atomic="true">
+<div class="summary">
+<div><span id="deltaLabel"></span><strong id="delta"></strong><span id="unit"></span></div>
+<div><span id="included"></span><strong id="count"></strong>任务数</div>
+<div><span id="averages"></span><strong id="means"></strong><span id="measure"></span></div>
+<div><span id="signs"></span><strong id="record"></strong>按题比较</div>
+</div>
+<p class="note" id="note"></p>
+</section>
+<table aria-label="逐题配对数据">
+<thead><tr><th scope="col">任务</th><th scope="col">G2-D</th><th scope="col" id="other"></th>
+<th scope="col" class="plot"><span class="neg">← 较低</span>│<span class="pos">较高 →</span></th><th scope="col">差值</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="source"></p>
+<aside>
+<div><h2>动态排序为什么没改变选择？</h2>
+<p>主分析中，G2-D 获答 52 轮，其中 29 轮重提旧编号，15 轮符合优先询问核心问题的条件。6 轮只有一个合格候选，其余 9 轮的固定排序也会选中同一个问题。复核提示仍可能改变模型提出的候选。</p></div>
+<div><h2>两道值得对照的题</h2>
+<p>047 题中，G2-D 追问了重启后是否保留标签换行设置，理解分和验收率均高于 G1。078 题中，G1 一次询问多项接口约定，G2-D 用完三轮仍未覆盖同样的范围。轮数上限相同，单轮覆盖的决定数可能不同。</p></div>
+</aside>
+<footer>数据来自 dynamic-v4-holdout.json、dynamic-v4-network.json 和 dynamic-v4-decisions.json。开发集和首轮 30 题均未纳入。页面可离线使用。</footer>
+</main>
+<script>
+"use strict";
+const [main,extra]=[[["070","G1",0.6,0,false,2,638,2998],["070","G2",0.7,0,false,3,562,3744],["070","G2-D",0.6,0,false,2,300,3247],["066","G1",0.3,0.6,false,2,434,1151],["066","G2",0.5,0.6,false,3,420,1280],["066","G2-D",0.5,0.6,false,3,444,1147],["065","G1",0.5,0.8,false,3,689,2138],["065","G2",0.5,0.8,false,3,434,1483],["065","G2-D",0.5,0.8,false,3,512,1044],["028","G1",0.4166666666666667,1,true,2,425,3422],["028","G2",0.5833333333333334,1,true,2,421,2630],["028","G2-D",0.5,0.8333333333333334,false,3,402,3044],["060","G1",0.3,0.4,false,3,785,3409],["060","G2",0.4,0.2,false,3,400,1042],["060","G2-D",0.4,null,null,3,411,838],["069","G1",0.8,0.8,false,1,273,3627],["069","G2",0.3,null,null,3,427,973],["069","G2-D",0.6,0.8,false,3,447,4874],["067","G1",0.4,0.4,false,1,304,510],["067","G2",0.2,0.6,false,1,160,314],["067","G2-D",0.3,null,null,3,457,898],["092","G1",0.6,0.8,false,2,397,892],["092","G2",0.6,0.8,false,3,628,1952],["092","G2-D",0.7,0.8,false,3,528,1334],["026","G1",0.8,null,null,3,928,4435],["026","G2",0.5,1,true,3,487,3260],["026","G2-D",0.5,0.6,false,3,483,2149],["047","G1",0.3,0.6,false,2,454,926],["047","G2",null,null,null,2,277,1646],["047","G2-D",0.5,0.8,false,3,485,876],["071","G1",null,null,null,null,null,null],["071","G2",0.6,1,true,3,397,6677],["071","G2-D",0.6,0,false,3,444,7328],["078","G1",0.7,0.8,false,1,305,7587],["078","G2",0.3,0.4,false,3,502,3263],["078","G2-D",0.2,0.4,false,3,452,4406],["046","G1",null,null,null,null,null,null],["046","G2",0.6,0,false,3,593,2561],["046","G2-D",0.6,0.2,false,3,494,2880],["062","G1",null,0.8,false,2,693,7946],["062","G2",0.2,0,false,3,406,3059],["062","G2-D",null,null,null,null,null,null],["058","G1",0.5,0.6,false,3,819,2656],["058","G2",null,null,null,null,null,null],["058","G2-D",0.6,0.4,false,3,535,1862],["064","G1",0.4,0.2,false,3,743,6076],["064","G2",0.1,0.2,false,2,417,1735],["064","G2-D",0.1,null,null,3,322,2468],["044","G1",0.5,0.2,false,3,764,2375],["044","G2",0.2,0.2,false,3,507,3024],["044","G2-D",0.3,0.4,false,2,350,3248],["083","G1",0.4,1,true,3,639,3840],["083","G2",0.5,null,null,3,475,880],["083","G2-D",0.5,0.8,false,3,436,2048],["033","G1",1,0.2,false,2,451,4602],["033","G2",0.4,0.4,false,3,450,3134],["033","G2-D",0.7,0.2,false,3,437,5848]],[["046","G1",0.4,0,false,3,1055,3828],["062","G2-D",0.6,0,false,3,387,5951],["058","G2",0.3,0.2,false,3,473,1205]]];
+const el=id=>document.getElementById(id);
+const show=(id,text)=>{el(id).textContent=text};
+const tasks=[...new Set(main.map(row=>row[0]))];
+const average=nums=>nums.reduce((a,b)=>a+b,0)/nums.length;
+const fixed=(value,places)=>(value+1e-10).toFixed(places);
+const signed=(num,places)=>(num>0?"+":num<0?"−":"")+fixed(Math.abs(num),places);
+
+function render(){
+  const base=el("base").value,key=el("metric").selectedIndex+2;
+  const sensitivity=el("sourceMode").selectedIndex===1,order=el("order").selectedIndex;
+  const isPass=key===4,score=key<=4,scale=score?100:1;
+  const unit=score?"个百分点":key===5?"轮":"字符";
+  const value=v=>isPass?Number(v===true):v;
+  const display=v=>v==null?(isPass?"缺失†":"—"):isPass?(v?"通过":"未过"):score?(100*v).toFixed(1)+"%":v;
+  const rows=tasks.map(t=>{
+    const row=g=>main.find(r=>r[0]===t&&r[1]===g);
+    const replacement=g=>sensitivity&&extra.find(r=>r[0]===t&&r[1]===g);
+    const left=replacement("G2-D"),right=replacement(base);
+    const x=(left||row("G2-D"))[key],y=(right||row(base))[key];
+    const d=value(x)==null||value(y)==null?null:value(x)-value(y);
+    return {t,x,y,d,updated:!!(left||right)};
+  });
+  const paired=rows.filter(r=>r.d!=null);
+  const delta=average(paired.map(r=>r.d))*scale;
+  const sides=["x","y"].map(k=>isPass?rows.filter(r=>r[k]===true).length:
+    fixed(average(paired.map(r=>r[k]))*scale,key>=6?1:2)+(score?"%":""));
+  show("deltaLabel","G2-D − "+base+" 平均差");
+  show("delta",signed(delta,2));
+  el("delta").className=delta>=0?"positive":"";
+  show("unit",unit);
+  show("included",isPass?"预定任务":"双方都有结果");
+  show("count",paired.length+" / "+tasks.length);
+  show("averages","G2-D 与 "+base);
+  show("means",sides.join(" / "));
+  show("measure",isPass?"通过题数":score?"配对均值":"每题平均"+unit+"数");
+  show("signs",score?"G2-D 胜 / 平 / 负":"G2-D 多 / 相同 / 少");
+  show("record",[1,0,-1].map(s=>paired.filter(r=>Math.sign(r.d)===s).length).join(" / "));
+  show("other",base);
+  let note;
+  if(isPass)note="整题通过率固定以 19 题为分母。标 † 的缺失验收没有通过记录，按未通过计入差值。";
+  else if(score){
+    const limits=[0,1].map(v=>signed(100*average(rows.map(r=>(r.x??v)-(r.y??(1-v)))),2));
+    note="仅对双方有分数的任务取均差。若缺失分数可取 0 至 1，全部 19 题的均差界限为 "+limits.join(" 至 ")+" 个百分点。这一范围只反映缺失值的影响。";
+  }else note="仅统计双方都已冻结的对话。每题分别合计获答轮数、提问字符和回复字符。数值较低不一定代表更好的用户体验。";
+  show("note",note);
+  if(order===0)rows.sort((a,b)=>(b.d??-Infinity)-(a.d??-Infinity));
+  if(order===1)rows.sort((a,b)=>a.t.localeCompare(b.t));
+  const max=score?1:key===5?3:Math.max(1,...paired.map(r=>Math.abs(r.d)));
+  el("rows").innerHTML=rows.map(({t,x,y,d,updated})=>{
+    const cls=d==null?"missing":d<0?"neg":d>0?"pos":"";
+    const width=Math.abs(d)*50/max;
+    const bar=d==null?"":'<div class="axis"><span class="bar '+cls+'" style="width:'+width+'%;left:'+(50-(d<0?width:0))+'%"></span></div>';
+    return '<tr class="'+(d==null?"missing":"")+'"><th scope="row">'+t+(updated?" *":"")+'</th><td>'+display(x)+'</td><td>'+display(y)+'</td><td>'+bar+'</td><td class="'+cls+'">'+(d==null?"—":signed(d*scale,score?2:0))+'</td></tr>';
+  }).join("");
+  show("source","差值为 G2-D 减 "+base+"，横轴为 ±"+(max*scale)+" "+unit+"。"+
+    (sensitivity?"星号标注本次对照用到的网络补测。只补测首次请求无输出的条件。":"主分析保留最初的缺失记录。横线表示缺少可比数据。"));
+}
+document.querySelectorAll("select").forEach(s=>s.addEventListener("change",render));
+render();
+</script>
+</body>
+</html>

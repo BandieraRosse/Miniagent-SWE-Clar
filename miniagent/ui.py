@@ -1,0 +1,880 @@
+﻿"""Small terminal UI: summary transcript, live detail toggle, and Unicode input."""
+
+from datetime import datetime
+import json
+import os
+import sys
+import threading
+from time import monotonic
+
+from . import __version__
+from .budget import add_usage, estimate_tokens, model_observation, usage_counts
+from .compact_display import restore_reports, count_line
+from .input import ActionEvent, SlashCompleter, TurnPaused, help_text
+from .transcript import TextRecord, Transcript, search_records
+from .messages import PHASE_CONFIRMED_NOTICE, PHASE_UNCONFIRMED_NOTICE
+from .presentation import ToolRecord, terminal_text, tool_fragments
+from .security import StreamRedactor
+from .reply import thought
+
+HELP = help_text()
+STYLES = {
+    'tool.running': 'ansiyellow', 'tool.success': 'ansigreen bold',
+    'tool.error': 'ansired bold', 'tool.muted': 'ansibrightblack',
+    'tool.command': 'bold', 'diff.add': 'ansigreen', 'diff.remove': 'ansired',
+    'diff.header': 'ansicyan', 'user': 'bg:#34373d #e5e7eb', 'divider': 'ansibrightblack', 'notice': 'ansibrightblack',
+    'error': 'ansired', 'heading': 'bold', 'toolbar': 'reverse',
+    'path': 'ansicyan', 'md.code': 'ansicyan', 'md.link': 'ansiblue underline',
+    'input': 'bg:#292c32 #e5e7eb', 'input.prompt': 'ansicyan bold',
+    'thought': '#a1a8b3', 'thought.title': '#b4a1df bold', 'fold': '#8299b8',
+    'compact': '#8da8cc bold', 'usage': 'ansibrightblack',
+    'frame.border': 'ansicyan', 'stats': 'ansicyan',
+    'completion-menu.completion.current': 'reverse',
+    'completion-menu.meta.completion': 'ansibrightblack',
+}
+ANSI = {'tool.running': '33', 'tool.success': '32', 'tool.error': '31',
+        'tool.muted': '2', 'tool.command': '1', 'diff.add': '32',
+        'diff.remove': '31', 'diff.header': '36', 'user': '36',
+        'notice': '2', 'error': '31', 'heading': '1', 'path': '36',
+        'md.code': '36', 'md.link': '4;34'}
+
+
+class Terminal(Transcript):
+    detached = exit_requested = False
+    release = None
+
+    def __init__(self, redact, *, approval='trust', plain=False):
+        self.redact, self.approval = redact, approval
+        self.approval_rules = set()
+        self.tty = sys.stdin.isatty()
+        self.color = sys.stdout.isatty() and not os.environ.get('NO_COLOR') and not plain
+        self.editor = None
+        self.detailed = False
+        self.events = []
+        self._history_generation = 0
+        self.current_tool = None
+        self._group = 0
+        self._plain_group = None
+        self._fragment_width = None
+        self._stream_tools = {}
+        self._stream_tool_raw = {}
+        self._stream_tool_arguments = {}
+        self._stream_tool_redactors = {}
+        self.summary_record = None
+        self._had_summary = False
+        self._request_start_index = 0
+        self._reply_seconds = None
+        self.request_started = None
+        self.thinking = False
+        self.summary_redactor = None
+        self.stream_record = None
+        self.stream_redactor = None
+        self.streaming = False
+        self.local_usage = {}
+        self.turn_usage_provider = None
+        self.usage_provider = None
+        self.threshold_provider = None
+        self.context_provider = None
+        self._header = None
+        self._app = None
+        self._lock = threading.RLock()
+        self._cancel_event = None
+        self._approval = None
+        self._stopping = False
+        self._scroll_line = None
+        self._fragments_cache = None
+        self.completer = None
+        self._ui_thread = None
+        self._ui_ready = threading.Event()
+        self._ui_error = None
+        self._request = None
+        self._busy = False
+        self._action_started_at = None
+        self._accept_followups = False
+        self._pending_inputs = []
+        self._cancel = None
+        self._closed = False
+        self._processes = None
+        self._job_records = {}
+        if self.tty and not plain:
+            try:
+                from prompt_toolkit import PromptSession
+                from prompt_toolkit.history import InMemoryHistory
+                from prompt_toolkit.styles import Style
+                self.completer = SlashCompleter()
+                # Supplies terminal devices and in-memory history. Its prompt
+                # application is never run; terminal_app owns all rendering.
+                self.editor = PromptSession(
+                    multiline=True, history=InMemoryHistory(),
+                    style=Style.from_dict(STYLES if self.color else {}),
+                    show_frame=True,
+                )
+                from prompt_toolkit.layout.controls import BufferControl
+                for window in self.editor.app.layout.find_all_windows():
+                    if isinstance(window.content, BufferControl) and window.content.buffer is self.editor.default_buffer:
+                        window.style = 'class:input'
+            except ImportError:
+                self.notice('增强交互需要 prompt-toolkit：python -m pip install .；当前使用普通输入。')
+
+    def _safe(self, text):
+        return terminal_text(self.redact(text))
+
+    def set_header(self, workspace, provider, model, *, save):
+        initial = self._header is None
+        title = f'MiniAgent {__version__} · {provider}/{model}'
+        saving = '开启' if save else '关闭'
+        self._header = title, workspace, saving
+        if self.editor is None and initial:
+            self.print(title, '36')
+            self.notice(f'目录: {workspace} | 权限: {self.approval} | 保存: {saving}')
+        elif self._app is not None:
+            self._app.invalidate()
+
+    def header(self):
+        if self._header is None:
+            return []
+        title, workspace, saving = self._header
+        return [('class:user', self._safe(title) + '\n'),
+                ('class:notice', self._safe(f'权限: {self.approval} | 保存: {saving} | 目录: ')),
+                ('class:path', self._safe(os.path.basename(os.path.normpath(workspace)) or workspace))]
+
+    @staticmethod
+    def _input_lexer():
+        from prompt_toolkit.lexers import SimpleLexer
+        return SimpleLexer('class:input')
+
+    def statistics(self, *, include_compression=False):
+        context = '上下文占用未知'
+        if self.context_provider is not None:
+            used, window = self.context_provider()
+            context = f'上下文 ≈{used:,}/{window:,}（{used / window:.1%}）'
+            threshold = self.threshold_provider() if self.threshold_provider else None
+            if threshold is not None:
+                context += f' · 距自动压缩 ≈{max(0, threshold - used):,} tokens'
+        totals = self.usage_provider() if self.usage_provider else self.local_usage
+
+        def count(key, source):
+            value = f"{source.get(key, 0):,}"
+            return value + '+未知' if source.get(key + '_missing') else value
+
+        def total(source):
+            value = source.get('prompt', 0) + source.get('completion', 0)
+            missing = source.get('prompt_missing') or source.get('completion_missing')
+            return f"{value:,}" + ('+未知' if missing else '')
+
+        label = '自恢复起累计' if totals.get('partial_history') else '本会话累计'
+        lines = [context, f"{label} {total(totals)} · 输入 {count('prompt', totals)}"
+                 f"（含缓存 {count('cached', totals)}）· 输出 {count('completion', totals)}"
+                 f"（含推理 {count('reasoning', totals)}）"]
+        if include_compression:
+            compact = totals.get('compression', {})
+            lines.append(f"其中压缩请求 · 输入 {count('prompt', compact)} · 输出 {count('completion', compact)}")
+        return '\n'.join(lines)
+
+    def _changed(self):
+        self._fragments_cache = None
+        if self._app is not None:
+            self._app.invalidate()
+
+    def _append(self, record):
+        with self._lock:
+            self.events.append(record)
+            self._changed()
+
+    def _write(self, fragments):
+        for style, text in fragments:
+            text = self._safe(text)
+            color = ANSI.get(style.removeprefix('class:'))
+            if color and self.color:
+                text = f'\033[{color}m{text}\033[0m'
+            try:
+                print(text, end='', flush=True)
+            except UnicodeEncodeError as error:
+                # Respect the caller's stream encoding, including redirected output.
+                encoding = getattr(sys.stdout, 'encoding', None) or error.encoding
+                safe = text.encode(encoding, 'backslashreplace').decode(encoding)
+                print(safe, end='', flush=True)
+
+    def print(self, text='', color=None):
+        style = {'2': 'notice', '31': 'error', '36': 'user', '33': 'tool.running'}.get(color, '')
+        record = TextRecord(self._safe(text).strip('\n') + '\n\n', style)
+        self._append(record)
+        if self.editor is None:
+            self._write([(f'class:{style}', record.text)])
+
+    def notice(self, text):
+        self.print(f'· {text}', '2')
+
+    def error(self, text):
+        self.print(f'! {text}', '31')
+
+    def user(self, text):
+        self._plain_group = None
+        body = self._safe(text)
+        record = TextRecord('› ' + body + '\n\n', 'user', body_tokens=estimate_tokens(body))
+        self._append(record)
+        if self.editor is None:
+            self._write(list(self._message_fragments(record)))
+
+    def work_summary(self, elapsed):
+        seconds = max(0, round(elapsed))
+        minutes, seconds = divmod(seconds, 60)
+        duration = f'{minutes}分{seconds:02d}秒' if minutes else f'{seconds}秒'
+        row = self.turn_usage_provider() if self.turn_usage_provider else None
+        extra = ''
+        if row:
+            def count(key):
+                if key not in row:
+                    return '未知'
+                return f'{row[key]:,}' + ('+未知' if row.get(key + '_missing') else '')
+            extra = f' · 本轮输入 {count("prompt")} · 输出 {count("completion")} tokens'
+        self.notice(f'工作用时 {duration} · 结束于 {datetime.now().astimezone():%Y-%m-%d %H:%M:%S %Z}{extra}')
+
+    def begin_request(self):
+        with self._lock:
+            self._group += 1
+            self._had_summary = False
+            self.summary_record = None
+            self._request_start_index = len(self.events)
+            self._reply_seconds = None
+            self.request_started = monotonic()
+            self._changed()
+            self.summary_redactor = StreamRedactor(self.redact)
+
+    def end_request(self):
+        with self._lock:
+            self.thinking = False
+            if self.request_started is not None:
+                summary_time = self.summary_record.elapsed if self.summary_record else 0
+                self._reply_seconds = max(0, monotonic() - self.request_started - (summary_time or 0))
+                if self.stream_record is not None:
+                    self.stream_record.elapsed = self._reply_seconds
+            self.request_started = None
+            self._had_summary = bool(self.summary_record and self.summary_record.text.strip())
+            self.summary_record = self.summary_redactor = None
+            self._changed()
+            return self._reply_seconds
+
+    def set_thinking(self, active):
+        with self._lock:
+            self.thinking = active
+            if not active:
+                self.finish_summary()
+            self._changed()
+
+    def reasoning_delta(self, part):
+        self.summary_delta(part, full=True)
+
+    def summary_delta(self, part, *, full=False):
+        with self._lock:
+            if self.summary_record and self.summary_record.full != full:
+                if not full:
+                    return
+                self.summary_record.text = ''
+                self.summary_record.full = True
+                self.summary_redactor = StreamRedactor(self.redact)
+            if self.summary_record is None:
+                self.summary_record = self._summary_record(full=full)
+                self.events.insert(self._request_start_index, self.summary_record)
+            self.summary_record.text += self._safe(self.summary_redactor.feed(part))
+            self._changed()
+
+    def finish_summary(self, canonical=None, *, interrupted=False, full=False):
+        with self._lock:
+            if self.request_started is None:
+                return
+            if self.summary_record is None:
+                if not canonical:
+                    return
+                self.summary_record = self._summary_record()
+                self.events.insert(self._request_start_index, self.summary_record)
+            record = self.summary_record
+            if canonical:
+                record.full = full
+                record.text = self._safe(canonical)
+            record.interrupted |= interrupted
+            if record.elapsed is None:
+                if not canonical and not interrupted:
+                    record.text += self._safe(self.summary_redactor.feed('', final=True))
+                record.elapsed = monotonic() - self.request_started
+                if self.editor is None:
+                    self._write(list(record.fragments(self.detailed or record.expanded)))
+            self._changed()
+            return record.elapsed
+
+    def stream(self, fragment):
+        self.check_cancelled()
+        self.finish_summary()
+        with self._lock:
+            if not self.streaming:
+                self.streaming = True
+                self.stream_redactor = StreamRedactor(self.redact)
+                self.stream_record = TextRecord('', markdown=True, elapsed=self._reply_seconds)
+                if self._stream_tools:
+                    first = next(i for i, event in enumerate(self.events)
+                                 if isinstance(event, ToolRecord) and event.streaming)
+                    self.events.insert(first, self.stream_record)
+                else:
+                    self.events.append(self.stream_record)
+            text = self._safe(self.stream_redactor.feed(fragment))
+            self.stream_record.text += text
+            self._changed()
+        if self.editor is None:
+            self._write([('', text)])
+
+    def reconcile_preview(self, content):
+        """Replace the provisional Responses text without flushing partial secrets."""
+        with self._lock:
+            if self.stream_record is not None:
+                if content:
+                    self.stream_record.text = self._safe(content) + '\n\n'
+                    self.stream_record.body_tokens = estimate_tokens(self.stream_record.text[:-2])
+                else:
+                    self.events[:] = [e for e in self.events if e is not self.stream_record]
+                self.streaming, self.stream_redactor, self.stream_record = False, None, None
+                self._changed()
+            elif content:
+                self.stream(content)
+                self.end_stream()
+
+    def end_stream(self):
+        with self._lock:
+            if not self.streaming:
+                return
+            text = self._safe(self.stream_redactor.feed('', final=True)) + '\n\n'
+            self.stream_record.text += text
+            record = self.stream_record
+            record.body_tokens = estimate_tokens(record.text[:-2])
+            self.streaming, self.stream_redactor, self.stream_record = False, None, None
+            self._changed()
+        if self.editor is None:
+            self._write([('', text)])
+            if self.detailed:
+                self._write([self._body_count(record)])
+
+    @property
+    def preview(self):
+        return self.editor is not None
+
+    def tool_stream(self, update):
+        """Show a display-only tool call while its arguments are still arriving."""
+        # Plain output cannot update a printed record in place. It keeps the
+        # existing behavior of showing the call only after validation.
+        if not self.preview or not isinstance(update, dict):
+            return
+        index, name, arguments = update.get('index'), update.get('name'), update.get('arguments')
+        if type(index) is not int or not isinstance(name, str) or not isinstance(arguments, str):
+            return
+        self.finish_summary()
+        with self._lock:
+            previous = self._stream_tool_raw.get(index, '')
+            redactor = self._stream_tool_redactors.get(index)
+            safe_arguments = self._stream_tool_arguments.get(index, '')
+            if redactor is None or not arguments.startswith(previous):
+                redactor, safe_arguments, delta = StreamRedactor(self.redact), '', arguments
+            else:
+                delta = arguments[len(previous):]
+            if delta:
+                safe_arguments += redactor.feed(delta)
+            self._stream_tool_raw[index] = arguments
+            self._stream_tool_arguments[index] = safe_arguments
+            self._stream_tool_redactors[index] = redactor
+            record = self._stream_tools.get(index)
+            if record is None and not (name or safe_arguments):
+                return
+            try:
+                parsed = json.loads(safe_arguments)
+            except ValueError:
+                parsed = {}
+            if not isinstance(parsed, dict):
+                parsed = {}
+            if record is None:
+                record = ToolRecord(self._safe(name or '工具调用'), self.redact.value(parsed))
+                record.group = self._group
+                record.streaming = True
+                self._stream_tools[index] = record
+                self.events.append(record)
+            else:
+                record.name = self._safe(name or record.name)
+                record.args = self.redact.value(parsed)
+            record.preview_arguments = self._safe(safe_arguments)
+            record.call_id = update.get("id")
+            self._changed()
+
+    def discard_tool_stream(self, *, keep_ids=(), interrupted=False):
+        """Keep matching previews for execution or mark interrupted ones in place."""
+        with self._lock:
+            if not self._stream_tools and not self._stream_tool_raw:
+                return
+            for index, record in list(self._stream_tools.items()):
+                if record.call_id in keep_ids:
+                    continue
+                if interrupted:
+                    record.interrupted = True
+                    record.streaming = False
+                else:
+                    self.events[:] = [event for event in self.events if event is not record]
+                del self._stream_tools[index]
+            self._stream_tool_raw.clear()
+            self._stream_tool_arguments.clear()
+            self._stream_tool_redactors.clear()
+            self._changed()
+
+    @staticmethod
+    def _tool_arguments(arguments):
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except ValueError:
+                return {'raw_arguments': arguments}
+        return arguments if isinstance(arguments, dict) else {'arguments': arguments}
+
+    def tool(self, name, arguments=None, *, call_id=None):
+        arguments = self._tool_arguments(arguments) if arguments is not None else {}
+        with self._lock:
+            index = next((i for i, r in self._stream_tools.items() if call_id and r.call_id == call_id), None)
+            if index is None:
+                self.current_tool = ToolRecord(self._safe(name), self.redact.value(arguments), group=self._group)
+                self.events.append(self.current_tool)
+            else:
+                self.current_tool = self._stream_tools.pop(index)
+                self.current_tool.name = self._safe(name)
+                self.current_tool.args = self.redact.value(arguments)
+                self.current_tool.streaming = False
+                self.current_tool.preview_arguments = ""
+        followup = name in {'poll_command', 'cancel_command'}
+        job_id = arguments.get('job_id')
+        linked = followup and isinstance(job_id, str) and job_id in self._job_records
+        self.current_tool.compact_hidden = linked and name == 'cancel_command'
+        if followup and self._processes is not None:
+            self._track_job(job_id)
+        self._changed()
+        if self.editor is None and (self.detailed or not linked):
+            if not followup:
+                if self._plain_group not in (None, self._group):
+                    self._write([('class:notice', '────────────\n')])
+                self._plain_group = self._group
+            self._write(tool_fragments(self.current_tool, detailed=self.detailed))
+
+    def _store_tool_result(self, record, result, content=None):
+        record.result = self.redact.value(result)
+        if content is None:
+            content = json.dumps(record.result, ensure_ascii=False)
+        projected = model_observation({"content": content}, record.name)
+        record.result_tokens = estimate_tokens(projected["content"])
+        record.live_status = None
+        if result.get('complete'):
+            record.status_provider = None
+        job_id = record.result.get('job_id')
+        if not isinstance(job_id, str) or 'complete' not in result:
+            record.compact_hidden = False
+            return None
+        if record.name == 'run_command':
+            self._job_records[job_id] = record
+            return None
+        original = self._job_records.get(job_id)
+        if original is None:
+            return None
+        record.linked_poll = record.name == 'poll_command'
+        record.compact_hidden = not record.linked_poll
+        record.status_provider = None
+        original.poll_tokens += record.result_tokens
+        latest = record.result.copy()
+        if not (latest.get('output') or latest.get('output_tail')):
+            latest.pop('output', None)
+        else:
+            latest.setdefault('output_tail', '')
+        previous = original.latest_result or original.result or {}
+        original.latest_result = {**previous, **latest}
+        original.live_status = None
+        if result['complete']:
+            original.status_provider = None
+        return original
+
+    def result(self, result, *, elapsed=None):
+        with self._lock:
+            if self.current_tool is None:
+                self.current_tool = ToolRecord('tool', {})
+                self.events.append(self.current_tool)
+            record = self.current_tool
+            record.elapsed = elapsed
+            original = self._store_tool_result(record, result)
+            self.current_tool = None
+            self._changed()
+        if self.editor is None:
+            if self.detailed or not record.compact_hidden:
+                self._write([*tool_fragments(record, detailed=self.detailed, interactive=False), ('', '\n')])
+            elif original is not None and result.get('complete'):
+                self._write([*tool_fragments(original, interactive=False), ('', '\n')])
+
+    def _track_job(self, job_id):
+        with self._lock:
+            if self._cancel_event is not None and self._cancel_event.job_ids is not None:
+                self._cancel_event.job_ids.add(job_id)
+            if self.current_tool is not None and self._processes is not None:
+                manager = self._processes
+                self.current_tool.status_provider = lambda: manager.display_status(job_id)
+
+    def refresh_jobs(self):
+        """Refresh presentation only; tool observations remain immutable."""
+        with self._lock:
+            changed = False
+            notices = []
+            for record in self.events:
+                if not isinstance(record, ToolRecord) or record.status_provider is None:
+                    continue
+                status = record.status_provider()
+                if status and status != record.live_status:
+                    record.live_status = status
+                    changed = True
+                if not status or status.get('complete'):
+                    record.status_provider = None
+                    if status.get('job_id') and not self._busy and record.name == 'run_command':
+                        label = {'timed_out': '超时', 'cancelled': '已取消'}.get(
+                            status.get('status'), '已完成' if status.get('ok') else '失败')
+                        notices.append(TextRecord(f"后台任务 {status['job_id']} {label}\n", 'notice'))
+            self.events.extend(notices)
+            if changed:
+                self._changed()
+
+    def compaction(self, report, **changes):
+        with self._lock:
+            if 'stats' in changes:
+                self.events.append(report)
+            for key, value in changes.items():
+                setattr(report, key, value)
+            if report.done:
+                report.expanded = False
+            if 'usage' in changes and self.usage_provider is None:
+                add_usage(self.local_usage, usage_counts(report.usage))
+            self._changed()
+        if self.editor is None:
+            if 'index' in changes:
+                self._write([('class:notice', report.title() + '\n')])
+            if report.done:
+                self._write(report.fragments(self.detailed, 100))
+
+    def usage(self, usage, *, compact=False):
+        counts = usage_counts(usage)
+        with self._lock:
+            if self.usage_provider is None:
+                add_usage(self.local_usage, counts)
+            note = ' · 未收到公开摘要' if counts['reasoning'] and not self._had_summary else ''
+            self._had_summary = False
+            label = '压缩请求用量' if compact else '本次请求用量'
+            text = f'  {label} · {count_line(counts)}{note}\n\n'
+            self._append(TextRecord(text, 'notice' if compact else 'usage'))
+        if self.editor is None:
+            self._write([('class:notice', text)])
+
+    def check_cancelled(self):
+        if self._cancel_event is not None and self._cancel_event.is_set():
+            raise KeyboardInterrupt()
+
+    def approve(self, operation, details):
+        self.check_cancelled()
+        original = details
+        details = self._safe(details)
+        # Never remember a sanitized/redacted command: distinct commands might
+        # otherwise collapse to the same display text.
+        rememberable = operation == 'shell' and original == details and '[REDACTED]' not in details
+        rule = (operation, details)
+        with self._lock:
+            if self.current_tool is not None:
+                self.current_tool.review = details
+                self._changed()
+        if self.approval == 'read-only':
+            return False
+        if self.approval == 'trust' or rememberable and rule in self.approval_rules:
+            if self.editor is None and (self.detailed or self.current_tool is None):
+                self._write([('class:tool.muted', details + '\n')])
+            return True
+        if not self.tty:
+            self.notice('非交互模式未授权修改/命令；自动执行需显式使用 --trust。')
+            return False
+        if self.editor is None:
+            self.print(details, '33')
+            answer = input('允许执行？[y/N' + ('/a 本会话记住此命令' if rememberable else '') + '] ').strip().lower()
+            if answer == 'a' and rememberable:
+                self.approval_rules.add(rule)
+                return True
+            return answer in {'y', 'yes'}
+        return self.request_approval(details, rule if rememberable else None)
+
+    def request_approval(self, details, rule=None):
+        request = {'details': details, 'event': threading.Event(), 'allowed': False,
+                   'rule': rule}
+        with self._lock:
+            self.check_cancelled()
+            if self.detached:
+                return False
+            self._approval = request
+            self._changed()
+        while not request['event'].wait(0.1):
+            self.check_cancelled()
+        self.check_cancelled()
+        return request['allowed']
+
+    def _make_app(self):
+        from .terminal_app import build_app
+        return build_app(self, STYLES if self.color else {})
+
+    def withdraw_pending_input(self, buffer):
+        with self._lock:
+            if (not self._busy or not self._accept_followups or self._stopping
+                    or self._approval is not None or self._request is not None
+                    or buffer.text or buffer.complete_state or not self._pending_inputs):
+                return False
+            buffer.insert_text(self._pending_inputs[-1])
+            self._pending_inputs.pop()
+            self._changed()
+            return True
+
+    def take_pending_inputs(self):
+        with self._lock:
+            pending, self._pending_inputs = self._pending_inputs, []
+            self._changed()
+            return pending
+
+    def has_pending_inputs(self):
+        with self._lock:
+            return bool(self._pending_inputs)
+
+    def run_action(self, action, *, client=None, processes=None, allow_input=False):
+        if self.editor is None:
+            return action()
+        from .terminal_app import ensure_app
+        return self.interactive_action(action, client, processes, allow_input,
+                                       lambda: ensure_app(self, STYLES if self.color else {}))
+
+    def interactive_action(self, action, client, processes, allow_input, start_ui):
+        event = ActionEvent()
+        self._cancel_event, self._stopping = event, False
+        if client is not None:
+            client.cancel_event = event
+        if processes is not None:
+            processes.cancel_event = event
+            self._processes = processes
+            processes.on_started = self._track_job
+
+        def cancel(*, keep_jobs=False):
+            if event.is_set():
+                return
+            event.keep_jobs = keep_jobs
+            event.set()
+            self._stopping = True
+            if client is not None and hasattr(client, 'cancel'):
+                client.cancel()
+            with self._lock:
+                if self._approval is not None:
+                    self._approval['event'].set()
+                    self._approval = None
+                self._changed()
+
+        self._action_started_at = monotonic()
+        self._busy, self._cancel = True, cancel
+        self._accept_followups = allow_input
+        try:
+            start_ui()
+            self._changed()
+            result = action()
+            self.check_cancelled()
+            return result
+        except KeyboardInterrupt:
+            cancel()
+            if event.keep_jobs:
+                raise TurnPaused() from None
+            raise
+        finally:
+            try:
+                if event.is_set() and processes is not None and not event.keep_jobs:
+                    event.cancel_jobs(processes)
+            finally:
+                with self._lock:
+                    if self.current_tool is not None:
+                        self.current_tool.result = {'ok': False, 'error': '操作已中断；检查实际状态后再继续。'}
+                        self.current_tool = None
+                    self._cancel_event, self._approval, self._cancel = None, None, None
+                    self._stopping, self._busy = False, False
+                    self._action_started_at = None
+                    self._accept_followups = False
+                    self._changed()
+                if client is not None:
+                    client.cancel_event = None
+                if processes is not None:
+                    processes.cancel_event = None
+                    processes.on_started = None
+                self._processes = None
+
+    def view_history(self):
+        if self.editor is not None:
+            from .terminal_app import request_input
+            request_input(self, STYLES if self.color else {}, 'view')
+
+    def close(self):
+        """Restore the terminal once, after all work has stopped."""
+        if self._closed and self._ui_thread is None:
+            return
+        if self._app is not None and self._ui_thread is not None and self._ui_thread.is_alive():
+            def exit_app():
+                if self._app.is_running and not self._app.is_done:
+                    self._app.exit()
+            try:
+                loop = self._app.loop
+                if loop is not None:
+                    loop.call_soon_threadsafe(exit_app)
+            except RuntimeError:
+                pass
+            self._ui_thread.join()
+        self._app, self._ui_thread = None, None
+        self._closed = True
+        if self.editor is not None and not self.detached:
+            self._write(self.fragments())
+
+
+    def clear_history(self, *, clear_screen=False):
+        with self._lock:
+            self.discard_tool_stream()
+            self.events.clear()
+            self._history_generation += 1
+            self._job_records.clear()
+            self.current_tool = None
+            self._scroll_line = None
+            self._changed()
+        if clear_screen and self.tty and self.editor is None:
+            print('\033[2J\033[H', end='', flush=True)
+
+    def _restore_calls(self, message, records):
+        for call in message.get('tool_calls', []):
+            function = call['function']
+            args = self._tool_arguments(function['arguments'])
+            record = ToolRecord(function['name'], self.redact.value(args), group=self._group)
+            records[call['id']] = record
+            self.events.append(record)
+
+    def _restore_reply(self, message, records, counts):
+        self._group += 1
+        summary, full = thought(message, self.thinking_display)
+        if isinstance(summary, str) and summary.strip():
+            record = self._summary_record(self._safe(summary), full=full)
+            record.elapsed = message.get('summary_seconds')
+            self.events.append(record)
+        # Server-side search (with its lead-in text) runs before the reply it supports.
+        self.events.extend(search_records(message, self._safe, self._group))
+        if message.get('completion_deferred'):
+            self.events.append(TextRecord('必需任务结果未齐，曾暂缓最终答复。\n', 'notice'))
+        elif message.get('phase_confirmation'):
+            self.events.append(TextRecord(PHASE_CONFIRMED_NOTICE + '\n', 'notice'))
+        elif message.get('content'):
+            body = self._safe(message['content'])
+            self.events.append(TextRecord(body + '\n\n', markdown=True, body_tokens=estimate_tokens(body),
+                                          elapsed=message.get('reply_seconds')))
+        if message.get('phase_missing'):
+            self.events.append(TextRecord(PHASE_UNCONFIRMED_NOTICE + '\n', 'notice'))
+        self._restore_calls(message, records)
+        if counts:
+            note = ' · 未收到公开摘要' if counts['reasoning'] and not summary else ''
+            self.events.append(TextRecord(f'  本次请求用量 · {count_line(counts)}{note}\n\n', 'usage'))
+
+    def restore(self, messages, session_data=None):
+        self.clear_history()
+        records = {}
+        data = session_data or {}
+        reports = restore_reports(data, self._safe)
+        usage = data.get("message_usage", {})
+        for pos, message in enumerate(messages):
+            self.events.extend(reports.get(pos, ()))
+            role = message.get('role')
+            if role == 'user':
+                self._restore_user(message, data.get("turn_usage", {}).get(str(pos)))
+            elif role == 'assistant':
+                self._restore_reply(message, records, usage.get(str(pos)))
+            elif role == 'tool' and message.get('tool_call_id') in records:
+                self._restore_result(records[message['tool_call_id']], message['content'])
+        self.events.extend(reports.get(len(messages), ()))
+        self._changed()
+        if self.tty and self.editor is None:
+            self._write(self.fragments())
+
+    def menu_fragments(self, request):
+        rows = []
+        for index, (_, label) in enumerate(request['options']):
+            if index in request['headings']:
+                rows.append(('class:notice', request['headings'][index] + '\n'))
+            prefix = '› ' if index == request['index'] else '  '
+            end = '\n' if index + 1 < len(request['options']) else ''
+            rows.append(('', prefix + label + end))
+        return rows
+
+    def _choose_plain(self, title, options, headings, selected, default):
+        self.print(title)
+        for index, (_, label) in enumerate(options):
+            if index in headings:
+                self._write([('class:notice', headings[index] + '\n')])
+            self._write([('', f'  {index + 1}. {label}\n')])
+        if not self.tty:
+            return None
+        hint = '留空取消' if selected is None else f'默认 {selected + 1}，输入 0 取消'
+        answer = input(f'编号（{hint}） › ').strip()
+        if not answer:
+            return default if selected is not None else None
+        if answer == "0" and selected is not None:
+            return None
+        if answer.isdecimal() and 1 <= int(answer) <= len(options):
+            return options[int(answer) - 1][0]
+        raise ValueError('请输入菜单中的编号')
+
+    def choose(self, title, options, *, headings=None, default=None):
+        """Small no-side-effect picker; values are explicit choices, Escape cancels."""
+        if not options:
+            return None
+        selected = next((i for i, (value, _) in enumerate(options) if value == default), None)
+        headings = {i: self._safe(f'── {text} ──') for i, text in (headings or {}).items()}
+        if self.editor is None:
+            return self._choose_plain(title, options, headings, selected, default)
+        from .terminal_app import request_input
+        options = [(value, self._safe(label)) for value, label in options]
+        lines = []
+        offset = 0
+        for i in range(len(options)):
+            offset += i in headings
+            lines.append(i + offset)
+        return request_input(self, STYLES if self.color else {}, 'choose',
+                             title, options=options, index=selected or 0, headings=headings, lines=lines)
+
+    def ask(self, label, *, secret=False):
+        # Configuration values never enter conversation or input history.
+        if self.editor:
+            from .terminal_app import request_input
+            return request_input(self, STYLES if self.color else {}, 'ask', label, secret=secret)
+        if secret:
+            import getpass
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', getpass.GetPassWarning)
+                try:
+                    return getpass.getpass(label + ' › ').strip()
+                except getpass.GetPassWarning:
+                    raise ValueError('Hidden key input requires an interactive terminal') from None
+        return input(label + ' › ').strip()
+
+    def read(self):
+        with self._lock:
+            if self._pending_inputs:
+                return self._pending_inputs.pop(0)
+        if self.editor:
+            from .terminal_app import request_input
+            return request_input(self, STYLES if self.color else {}, 'read')
+        line = input('miniagent > ' if self.tty else '')
+        if line.strip() == '/paste':
+            lines = []
+            while True:
+                line = input('... ' if self.tty else '')
+                if line == '/end':
+                    return '\n'.join(lines).strip()
+                lines.append(line)
+        lines = []
+        while line.endswith('\\'):
+            lines.append(line[:-1])
+            line = input('... ' if self.tty else '')
+        return '\n'.join([*lines, line]).strip()
