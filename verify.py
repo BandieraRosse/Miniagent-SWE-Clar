@@ -43,6 +43,25 @@ def check_files():
         print(kind, len(files), "files verified, six endpoint substitutions")
 
 
+def check_late_grades(rows):
+    audit = json.loads((RESULTS / "refresh-missing-066.json").read_bytes())
+    for name, checksum in audit["sources"].items():
+        require(sha256((RESULTS / name).read_bytes()).hexdigest() == checksum, name)
+    table = {(r["task"], r["group"]): r.copy() for r in rows}
+    require(len(audit["formal_missing"]) == 39, "missing conditions")
+    for record in audit["late_grading"]["tasks"]:
+        item = table[record["task"], record["group"]]
+        scores = record["scores"].values()
+        require(item["cs"] is None and sum(scores) / len(scores) == record["cs"], "late CS")
+        item["cs"] = record["cs"]
+    late = audit["with_late_grading"]
+    require(sum(r["cs"] is not None for r in table.values()) == late["cs_valid"] == 224, "CS count")
+    paired = [r["cs"] - table[t, "G1"]["cs"] for (t, g), r in table.items()
+              if g == "G2-W" and r["cs"] is not None and table[t, "G1"]["cs"] is not None]
+    require(len(paired) == 40 and abs(sum(paired) / len(paired) - 0.09375) < 1e-10, "late pairs")
+    print("Late grading OK: two extra CS scores, formal estimates unchanged")
+
+
 def main():
     check_files()
     reports = []
@@ -61,6 +80,7 @@ def main():
     for group in ("G0", "G1", "G2", "G2-W", "G2-W+"):
         items = [row for row in rows if row["group"] == group]
         print(group, "IS", sum(row["resolved"] is True for row in items), "/", len(items))
+    check_late_grades(rows)
     data = export(RESULTS, reports, [], True)
     encoded = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
     require((RESULTS / "refresh-contrast-066.json").read_bytes() == encoded, "paired report")

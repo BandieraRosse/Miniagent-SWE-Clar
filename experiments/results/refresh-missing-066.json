@@ -1,0 +1,483 @@
+{
+  "sources": {
+    "refresh-main-066.json": "c67d11a3cb484ec69c512f906d5a67c560f2db5af325a82146104f6361d9a226",
+    "refresh-direct-066.json": "fb781d82029e487eb4dd939dc9cb4b8933c4296ece0d351c6bb3d7cbcaab3128",
+    "refresh-static-066.json": "e0405bde9aebd50b27d7ce8e7cb8a3623271df1da8674671429fb43924e6e73c"
+  },
+  "formal": {
+    "cs_valid": 222,
+    "ru_valid": 220,
+    "both_present": 206,
+    "only_cs_missing": 14,
+    "only_ru_missing": 16,
+    "both_missing": 9,
+    "distinct_tasks_missing": 21,
+    "G2-W": {
+      "n": 45,
+      "cs": 0.6294444444444445
+    },
+    "G2-W vs G1": {
+      "n": 38,
+      "cs_delta": 0.08859649122807019
+    },
+    "G2-W+ vs G2-W": {
+      "n": 41,
+      "cs_delta": 0.018089430894308946
+    },
+    "G2-W+ vs G1": {
+      "n": 36,
+      "cs_delta": 0.14930555555555555
+    }
+  },
+  "late_grading": {
+    "settings": {
+      "original": "df568b0f7c162782a0923406382c0cdbaa8eee1ad52c1f4ea503b6b65288191c",
+      "adapted": "c9a07d2178bd989b2165832f7bd72f264f5efc467aafd74ba522cd29a0ea0c28",
+      "seconds": 900,
+      "outer": 960,
+      "parallel": 2,
+      "config": "641f4c312ef9ffa382bd7e8308ebc629e25f6afb01deb21822c2041a619da947"
+    },
+    "model": "gpt-5.6-luna",
+    "effort": "max",
+    "tasks": [
+      {
+        "task": "SWECLAR-008",
+        "group": "G2-W",
+        "preserved": 4,
+        "attempts": [
+          {
+            "ru": "RU-005",
+            "exit": 0,
+            "conflict": false,
+            "seconds": 495.67
+          },
+          {
+            "ru": "RU-006",
+            "exit": 0,
+            "conflict": false,
+            "seconds": 164.66
+          }
+        ],
+        "scores": {
+          "RU-001": 0,
+          "RU-002": 0.5,
+          "RU-003": 0.5,
+          "RU-004": 0.5,
+          "RU-005": 1,
+          "RU-006": 0.5
+        },
+        "cs": 0.5
+      },
+      {
+        "task": "SWECLAR-046",
+        "group": "G2-W",
+        "preserved": 0,
+        "attempts": [
+          {
+            "ru": "RU-001",
+            "exit": 0,
+            "conflict": false,
+            "seconds": 418.22
+          },
+          {
+            "ru": "RU-002",
+            "exit": 0,
+            "conflict": false,
+            "seconds": 47.19
+          },
+          {
+            "ru": "RU-003",
+            "exit": 0,
+            "conflict": false,
+            "seconds": 13.36
+          },
+          {
+            "ru": "RU-004",
+            "exit": 0,
+            "conflict": false,
+            "seconds": 139.89
+          },
+          {
+            "ru": "RU-005",
+            "exit": 0,
+            "conflict": false,
+            "seconds": 69.24
+          }
+        ],
+        "scores": {
+          "RU-001": 0.5,
+          "RU-002": 1,
+          "RU-003": 1,
+          "RU-004": 1,
+          "RU-005": 1
+        },
+        "cs": 0.9
+      }
+    ]
+  },
+  "with_late_grading": {
+    "cs_valid": 224,
+    "ru_valid": 220,
+    "both_present": 208,
+    "only_cs_missing": 12,
+    "only_ru_missing": 16,
+    "both_missing": 9,
+    "distinct_tasks_missing": 20,
+    "G2-W": {
+      "n": 47,
+      "cs": 0.6324468085106383
+    },
+    "G2-W vs G1": {
+      "n": 40,
+      "cs_delta": 0.09375000000000001
+    },
+    "G2-W+ vs G2-W": {
+      "n": 43,
+      "cs_delta": 0.017248062015503877
+    },
+    "G2-W+ vs G1": {
+      "n": 36,
+      "cs_delta": 0.14930555555555555
+    }
+  },
+  "formal_missing": [
+    {
+      "task": "SWECLAR-004",
+      "group": "G1",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "question-1",
+      "error": "RuntimeError",
+      "status": "stalled",
+      "requests": 4
+    },
+    {
+      "task": "SWECLAR-008",
+      "group": "G2-W",
+      "cs_missing": "judge_incomplete"
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G0",
+      "cs_missing": "audit_error",
+      "phase": "audit",
+      "error": "APIError",
+      "status": "interrupted",
+      "requests": 2
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G1",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "question-1",
+      "error": "RuntimeError",
+      "status": "stalled",
+      "requests": 5
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G2",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-009",
+      "group": "G2-W",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "APIError",
+      "status": "interrupted",
+      "requests": 4
+    },
+    {
+      "task": "SWECLAR-020",
+      "group": "G1",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "client",
+      "error": "ClientSimulationError"
+    },
+    {
+      "task": "SWECLAR-026",
+      "group": "G1",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "question-2",
+      "error": "RuntimeError",
+      "status": "stalled",
+      "requests": 5
+    },
+    {
+      "task": "SWECLAR-035",
+      "group": "G0",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-035",
+      "group": "G1",
+      "ru_missing": "timeout"
+    },
+    {
+      "task": "SWECLAR-038",
+      "group": "G2-W",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-042",
+      "group": "G0",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-042",
+      "group": "G1",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "question-3",
+      "error": "RuntimeError",
+      "status": "stalled",
+      "requests": 5
+    },
+    {
+      "task": "SWECLAR-042",
+      "group": "G2",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-042",
+      "group": "G2-W+",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G0",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G1",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G2",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "cs_missing": "reference_conflict",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G2-W",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-045",
+      "group": "G2-W+",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-046",
+      "group": "G2",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-046",
+      "group": "G2-W",
+      "cs_missing": "judge_incomplete"
+    },
+    {
+      "task": "SWECLAR-049",
+      "group": "G2-W+",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-060",
+      "group": "G1",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "question-2",
+      "error": "RuntimeError",
+      "status": "stalled",
+      "requests": 4
+    },
+    {
+      "task": "SWECLAR-062",
+      "group": "G0",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-062",
+      "group": "G2-W+",
+      "reference_conflicts": [
+        "RU-004"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-064",
+      "group": "G0",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "APIError",
+      "status": "interrupted",
+      "requests": 14
+    },
+    {
+      "task": "SWECLAR-064",
+      "group": "G2",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-066",
+      "group": "G2-W+",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "client",
+      "error": "ClientSimulationError"
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G0",
+      "reference_conflicts": [
+        "RU-005"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G2",
+      "reference_conflicts": [
+        "RU-005"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G2-W",
+      "reference_conflicts": [
+        "RU-002",
+        "RU-005"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-068",
+      "group": "G2-W+",
+      "reference_conflicts": [
+        "RU-005"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-069",
+      "group": "G2-W+",
+      "reference_conflicts": [
+        "RU-001"
+      ],
+      "cs_missing": "reference_conflict"
+    },
+    {
+      "task": "SWECLAR-071",
+      "group": "G0",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-071",
+      "group": "G1",
+      "cs_missing": "clarification_interrupted",
+      "ru_missing": "clarification_interrupted",
+      "phase": "question-2",
+      "error": "APIError",
+      "status": "interrupted",
+      "requests": 2
+    },
+    {
+      "task": "SWECLAR-072",
+      "group": "G0",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "APIError",
+      "status": "interrupted",
+      "requests": 2
+    },
+    {
+      "task": "SWECLAR-084",
+      "group": "G2",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    },
+    {
+      "task": "SWECLAR-088",
+      "group": "G0",
+      "ru_missing": "coding_error",
+      "phase": "coding",
+      "error": "RuntimeError",
+      "status": "limit",
+      "requests": 40
+    }
+  ]
+}

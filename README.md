@@ -35,6 +35,8 @@ python -I -S -B verify.py
 
 ## 仓库边界
 
+[补判附录](docs/sweclar.md#066-缺失核查)单列原实验提交 `f82e4af` 的[缺失审计与两份补判](experiments/results/refresh-missing-066.json)。原表 222 份 CS，补判后 224 份。G2-W 对 G1 的 CS 优势变为 9.38 个百分点（40 对），RU 和 G2-W+ 对 G1 的结果不变。离线核验分别检查两套口径。
+
 根目录保留 0.5.3 实验实现及最终分析器。0.6.6 复测用脱敏的[独立源码快照](frozen/)，通过脚本重建。这里的终端默认策略是历史 G2，复测以批处理调度器指定的组别为准。原项目的日常开发在 [Mini-Agent-Harness](https://github.com/BandieraRosse/Mini-Agent-Harness)。
 
 本仓库以干净历史发布。公开数值、提示、划分、校验表和离线图表，排除密钥、私有服务地址、历史提交、原始会话、模型推理、私有评分材料和本机打包件。上游 [SWE-Clar](https://github.com/upwork/SWE-Clar/tree/6de08a3cf1a2c1e0e8ee4effe75346a92ebef712) 需单独获取，遵循其许可。自有代码见 [LICENSE](LICENSE)。
