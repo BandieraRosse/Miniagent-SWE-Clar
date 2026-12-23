@@ -1,0 +1,2961 @@
+{
+  "manifest": {
+    "upstream": "6de08a3cf1a2c1e0e8ee4effe75346a92ebef712",
+    "tasks": [
+      "SWECLAR-030",
+      "SWECLAR-026",
+      "SWECLAR-071",
+      "SWECLAR-035",
+      "SWECLAR-084",
+      "SWECLAR-017",
+      "SWECLAR-068",
+      "SWECLAR-058",
+      "SWECLAR-089",
+      "SWECLAR-062",
+      "SWECLAR-018",
+      "SWECLAR-078",
+      "SWECLAR-045",
+      "SWECLAR-003",
+      "SWECLAR-021",
+      "SWECLAR-086",
+      "SWECLAR-066",
+      "SWECLAR-038",
+      "SWECLAR-092",
+      "SWECLAR-072",
+      "SWECLAR-034",
+      "SWECLAR-009",
+      "SWECLAR-049",
+      "SWECLAR-047",
+      "SWECLAR-098",
+      "SWECLAR-060",
+      "SWECLAR-042",
+      "SWECLAR-020",
+      "SWECLAR-053",
+      "SWECLAR-083",
+      "SWECLAR-046",
+      "SWECLAR-028",
+      "SWECLAR-004",
+      "SWECLAR-033",
+      "SWECLAR-076",
+      "SWECLAR-043",
+      "SWECLAR-052",
+      "SWECLAR-100",
+      "SWECLAR-088",
+      "SWECLAR-070",
+      "SWECLAR-044",
+      "SWECLAR-069",
+      "SWECLAR-048",
+      "SWECLAR-064",
+      "SWECLAR-067",
+      "SWECLAR-073",
+      "SWECLAR-065",
+      "SWECLAR-008",
+      "SWECLAR-081"
+    ],
+    "catalog": "827d6b9808101a693654baccaab6ced7f44aa8efb2ef36f0ae87f950585fe751",
+    "config": "641f4c312ef9ffa382bd7e8308ebc629e25f6afb01deb21822c2041a619da947",
+    "files": {
+      "llm.py": "06fdfb551bb388989cae5bc90f2adaf05f51e1a3bd6845b2665a25c1d5264093",
+      "harness.py": "96b5f0248b3b3325755eefd73c3fd06782b70f7fc5e238c9185eab64a604ee2d",
+      "prompts.py": "ac98d1afc4bb4dc871fe67b174645ee7fa08a27e0cdd718ecac61258f0d241ed",
+      "batch.py": "47baa917689356c999cb286437261d1161e9927f2d44c313706b8f4e241911cb",
+      "pi/workflow_validation.mjs": "ee931ab88c0b921a795baaa237d688c3bd49b961b2358415428afc4706426b08",
+      "pi/refusal_observer.mjs": "fa2763759adf0f76439264ef0244af14d9ee854b33d11d4acaf5a3dd2d5e9b99",
+      "pi/endpoint_config.test.mjs": "35364cccecf54caf5d4c94756376b8aeb88b16c7acc227e424be76024a48a14d",
+      "pi/runner.mjs": "f62aa0ec8ba74fabe82ef8884104b786f49699ef687cfa06d9f391194fb7c33e",
+      "pi/refusal_observer.test.mjs": "268309c68395923beec9cf7062728e58809b2968beef342307fb9b598a9dc227",
+      "pi/runtime_operations.mjs": "35aba7c6f2c46d86ceec437a8069e322398a283fe54593da4fca5a88a73ea86d",
+      "pi/message_progress_gate.mjs": "2ed85896b962cc05d5c44e0305d122d4aa5ec23290132e0c03ecf0e836db1b17",
+      "pi/__init__.py": "3674fd5062eab7b79e936075323229798e590f33d8e7aaf76b91364a302b80b2",
+      "pi/endpoint_config.mjs": "b3d075fc439692123eab5e520c0f5a9960da4c169ef246b8ed793ccf775ff6fe",
+      "pi/request_idle_watchdog.mjs": "98f69fc044b9f71fbeb503be8c3bf09ed54dd429417d5ba76f093d483e19ba30",
+      "pi/output-budget.test.mjs": "fce1838aae83421c884d1f49b3b55df4f40af9aeb86a468b4d21b99e2a331d8d",
+      "pi/mapped_read.mjs": "4c584515f7ae039eca31b1b340e5f5efd1d6f94ba96c9ef2891f12f2d2aad7f6",
+      "pi/output-budget.mjs": "3cac8eee35143271c43923b91b6615788f3f6aed00aa92605eb903932827fa1f",
+      "runtime/observations.py": "d618b8e5cbc2ae6f6dd8c0809a3c73cff6329ac73b5cd14ac82967a253804e47",
+      "runtime/actions.py": "f26f93553c391b28895e65dc4ae2437e3393bc9943c4bcbd4b0b5d65cf1a42f9",
+      "runtime/registry.py": "f131dbd928c12502a95fa5f27dde53d38c491fd29dd33c3219b5c597042ef600",
+      "runtime/freeze.py": "4e7e519537a36cd59700475e3c71b617e73a21be455cd9e129954b5f42e19594",
+      "runtime/task_runtime.py": "07b9d9d77cf565e6eb9e6321225d8cad6fc4f416f146e564c4d223a0a047f365",
+      "runtime/step_engine.py": "2f1d0caa97f5653baed8793f931cf17417af37ed8a71c4be68cded0748a50d74",
+      "runtime/artifacts.py": "deeb52e3744256f6078ec05bfe63175abc31478ac0bddab0db20b53bc113adb5",
+      "runtime/coding.py": "58e90170637c992d6278081c36b78be36626c4cadf987deed0aa0e8cf234c395",
+      "runtime/composition.py": "72955f8741e97cd86770176454218d2a9f24192200276cba4813444bfd8caa29",
+      "runtime/container_cleanup.py": "ebd2a26392f7088c4258842f69fbc4131007297ac4f43fa1df5e8afff6690d6f",
+      "runtime/audit.py": "fadd8a8701d597c061eaeda4f95b7068a82be20e6927149c82ad7ac2e1f5bdcd",
+      "runtime/canonical.py": "6f55aa9ddf7101f62bbadef68d20028b80fd8451911fe446983c9cb21c846a43",
+      "runtime/tiered_audit.py": "5f4fa5cb926c1fc1091f20cb4b5c8f8ac7f9ac80754bd9c539463505df596048",
+      "runtime/client.py": "39ac1dbd1abfdbee0ced3e1025c0c98ebc78087af142f0cf095219758ae969e4",
+      "runtime/manifests.py": "e1320dbe3de8c79dc15bbe756b3031ed35e74f91355ceda48200cb80b73bea85",
+      "runtime/delivery_contract.py": "e0a51b1a4b5159dfa59da738a7c09aa0a788cb8640347a6331ccdaa0cfaa6030",
+      "runtime/execution.py": "90611bb094b32260dcf574ff5a04fa3ae62a61a8340ac7ef14c6e341e2479a89",
+      "runtime/run_contract.py": "2e909e48209d8ca5fd98fbfb7c9cea989e9d6892ce727f3e14d045d61d7e25d5",
+      "runtime/public_sources.py": "1a0904406bacb2d3d24c973564a73195db24ad7145725503680e0f2b5d818cc5",
+      "runtime/__init__.py": "bf45d3b6c7232dac6b2405fd474c362c9a7c721a6910695575e7e2b2dfa84f11",
+      "runtime/layout.py": "293310fcf8be368821a494065c669cfc0da1639b123df1741bff5589a3f4e70d",
+      "runtime/process_watchdog.py": "98f3f69e7bbad9298054a4aded5cd14d22d8e0b9dbbfe2a928ada7ff4a59f1ec",
+      "runtime/pi_adapters.py": "b06137e658b7a57420834e0d1f5886eb1ab2b80b862dc6b7b52db526e2f62c9b",
+      "runtime/models.py": "d23f6e0c74679e5fc030e0544b496f36535b1b23a72cc371c9ff04b8b38eac4e",
+      "runtime/retries.py": "21aa7aba7a4698cdda3af8e12036e9504c90908c502b68a69c2db6490fcb6d12",
+      "runtime/task_input.py": "05ae0648790d87029c6d92abc63c979bdb61c950f28611595caf17f88153c674",
+      "runtime/online_annotations.py": "c3a0b200a2e7afa4a1e2ea040cfd2e736cca5929897651c428cdd562f9b8ba2f",
+      "runtime/role_adapters.py": "2253ffb5c984e39b372b3bb3f34b413c5ed315726d8f05ba29fec40d57e36087",
+      "runtime/live_progress.py": "600e1678cef5275440973afc0183a7b68cdec8650962dffb4ecde69eb8d1273b",
+      "runtime/dialogue.py": "bcf5d0f93330840e51256392f466434721ade17963f44817aadb3eb63bda732a",
+      "runtime/storage.py": "6224c90f40231b040fe62386e22e3503e4b1b3a8d6a41283ce9401c59c0eb29d"
+    }
+  },
+  "rows": [
+    {
+      "task": "SWECLAR-030",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 928,
+      "reply_chars": 4227,
+      "max_message": 507,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 7
+      },
+      "tools": {
+        "read": 7,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "6aea3c20c6d98f6c5c0b15e42fe76891878c98abae323ebae356dc3c8974ab2f",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 871.0
+    },
+    {
+      "task": "SWECLAR-026",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1208,
+      "reply_chars": 3496,
+      "max_message": 497,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 7
+      },
+      "tools": {
+        "read": 11,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "edit": 7,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "981c30b45845ec3f58c71623040625e7a21c145cf457e833be7acd1563309bff",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 477.27
+    },
+    {
+      "task": "SWECLAR-071",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1205,
+      "reply_chars": 6799,
+      "max_message": 478,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 6
+      },
+      "tools": {
+        "read": 4,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "8045f0ad5b282a0275e9e29c2cf01da1597bbc6852b2a78e4706e29fe280e9e8",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 727.22
+    },
+    {
+      "task": "SWECLAR-035",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 878,
+      "reply_chars": 6455,
+      "max_message": 445,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 5
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "e6d4a82cbecaa951084bf3c1fd7b5ac4091ab32e56071a6922d72cc77ec20320",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 694.69
+    },
+    {
+      "task": "SWECLAR-084",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1217,
+      "reply_chars": 5839,
+      "max_message": 437,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 7
+      },
+      "tools": {
+        "read": 3,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 4,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "8b5824c259edf79b00210298c11cad3022f924ff64ce71c109eb8397d7adaf3f",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 693.26
+    },
+    {
+      "task": "SWECLAR-017",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1504,
+      "reply_chars": 5831,
+      "max_message": 582,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 7,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "70bf73036827666a449df5cb6f05d5d69bcc169e18d4d3a50ad315309d42b101",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-006": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 524.53
+    },
+    {
+      "task": "SWECLAR-068",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1219,
+      "reply_chars": 2750,
+      "max_message": 439,
+      "retries": 0,
+      "calls": {
+        "clarify": 5,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 4,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "22475951898a88de710825501d87560f4e1fa41e1186deaaf175ec74a890f039",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0,
+          "conflict": true,
+          "votes": [
+            {
+              "score": 0,
+              "conflict": true
+            },
+            {
+              "score": 0,
+              "conflict": true
+            },
+            {
+              "score": 0,
+              "conflict": true
+            }
+          ],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 386.09
+    },
+    {
+      "task": "SWECLAR-058",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 1050,
+      "reply_chars": 2589,
+      "max_message": 546,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 11
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 7,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "74b8a89b77afcd8e0875ee9a180db55d1602f2e739223d141af582ed1e65af49",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 830.77
+    },
+    {
+      "task": "SWECLAR-089",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1256,
+      "reply_chars": 5474,
+      "max_message": 437,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 10
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 3,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "de0332bb7bdffd4f4c86e5e5d3418a87083aa5f3232bc181b690a49a790e47b0",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 789.29
+    },
+    {
+      "task": "SWECLAR-062",
+      "rounds": 1,
+      "stop": "ready",
+      "question_chars": 481,
+      "reply_chars": 6569,
+      "max_message": 481,
+      "retries": 0,
+      "calls": {
+        "clarify": 3,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 3,
+        "message_client": 1,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "03e33db79f2ae24d9bd2ed9498bb569fa1d8ba078c464b8b91bf172955acc16a",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 649.11
+    },
+    {
+      "task": "SWECLAR-018",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 1056,
+      "reply_chars": 2423,
+      "max_message": 555,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 5
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "99fe4a4b09942c32129f057c21640e56ba2507c73934ce9d7a4cd8b08c49a145",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 300.65
+    },
+    {
+      "task": "SWECLAR-078",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1471,
+      "reply_chars": 4429,
+      "max_message": 518,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 10
+      },
+      "tools": {
+        "read": 7,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 3,
+        "edit": 4,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "b5cbcb7bd534303b05e42ce1231d56a56219fbf8d9661a1c664ed4c12a7faa40",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1304.42
+    },
+    {
+      "task": "SWECLAR-045",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 966,
+      "reply_chars": 5446,
+      "max_message": 531,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 5
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "b290765a344370c8fcd125cb09c2fb88b07b4ecdabc7724edefa2ece018e36cf",
+      "units": {
+        "RU-001": {
+          "score": 0,
+          "conflict": true,
+          "votes": [
+            {
+              "score": 0.5,
+              "conflict": true
+            },
+            {
+              "score": 0.5,
+              "conflict": true
+            },
+            {
+              "score": 0,
+              "conflict": true
+            }
+          ],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 848.55
+    },
+    {
+      "task": "SWECLAR-003",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 928,
+      "reply_chars": 2005,
+      "max_message": 482,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 8
+      },
+      "tools": {
+        "read": 12,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 4,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "48f16901a4364489bf80a0d56c5d4e43e068d5b8b8100d4c64ad4bc6640bc65b",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 489.22
+    },
+    {
+      "task": "SWECLAR-021",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1373,
+      "reply_chars": 5114,
+      "max_message": 477,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 6
+      },
+      "tools": {
+        "read": 9,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 3,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "e44bf6545537c39a0c494f51ad56fa811f9bf3ab3394acb659083308644b11d0",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-006": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 542.12
+    },
+    {
+      "task": "SWECLAR-086",
+      "rounds": 1,
+      "stop": "ready",
+      "question_chars": 403,
+      "reply_chars": 3185,
+      "max_message": 403,
+      "retries": 0,
+      "calls": {
+        "clarify": 3,
+        "audit": 1,
+        "coding": 7
+      },
+      "tools": {
+        "read": 11,
+        "message_client": 1,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 4,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "8ab1da55088830c89f97b9a522eddf6d6e2a87d9a384077593a8a93ff4d44851",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 367.81
+    },
+    {
+      "task": "SWECLAR-066",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 778,
+      "reply_chars": 2614,
+      "max_message": 443,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "a316a519f52e77377897b53788218663fe1e919b6910e1b845aff077eb0705fd",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 347.43
+    },
+    {
+      "task": "SWECLAR-038",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 866,
+      "reply_chars": 2779,
+      "max_message": 474,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "1fe740676c62e8cf576362cb6320e34c4201d40220e42183f802a74af9c8f205",
+      "units": {
+        "RU-001": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 396.66
+    },
+    {
+      "task": "SWECLAR-092",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 805,
+      "reply_chars": 563,
+      "max_message": 467,
+      "retries": 0,
+      "calls": {
+        "clarify": 5,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "b0f22a89a1bf99d9de96986919eecdaa55e971a64a84c5205a1d03254b08b2f5",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 262.59
+    },
+    {
+      "task": "SWECLAR-072",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1349,
+      "reply_chars": 3220,
+      "max_message": 486,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "ace93f51a4a595e9253909aa5dd6cf72687ea1508f430c4ad013b7f8f14d33a8",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 641.23
+    },
+    {
+      "task": "SWECLAR-034",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 916,
+      "reply_chars": 1788,
+      "max_message": 485,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "f5b6132d5074d7432c81f07202f7e2d23ad6ed2cb0b5d903e3c34f3394010860",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 761.79
+    },
+    {
+      "task": "SWECLAR-009",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1301,
+      "reply_chars": 3747,
+      "max_message": 446,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 23
+      },
+      "tools": {
+        "read": 13,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 17,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "3b73f5132face6f234475efea5ad9e21a4eda0127334f0d3080f0f2a2ac7c430",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1757.93
+    },
+    {
+      "task": "SWECLAR-049",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 812,
+      "reply_chars": 1608,
+      "max_message": 451,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "8b53a968f850eb25de18f3336989a951f09923181809f71f96adea859f66c51b",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 852.1
+    },
+    {
+      "task": "SWECLAR-047",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1252,
+      "reply_chars": 1723,
+      "max_message": 473,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 5
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "0b0455654df9c8ed57b17078008ea5b1540af11584c614d1bdf5dabd3ad4cffd",
+      "units": {
+        "RU-001": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 951.22
+    },
+    {
+      "task": "SWECLAR-098",
+      "rounds": 1,
+      "stop": "ready",
+      "question_chars": 401,
+      "reply_chars": 554,
+      "max_message": 401,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 7,
+        "message_client": 1,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "8384f5440c0f4427786e6709b3e8b6e114e97024a47cb0dba640a682de900350",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 624.87
+    },
+    {
+      "task": "SWECLAR-060",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1294,
+      "reply_chars": 4356,
+      "max_message": 476,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 5
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "5f955bbcbd6285c516f26c41be734d992681d690cc3b0640dd18df59508e9650",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1110.77
+    },
+    {
+      "task": "SWECLAR-042",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 841,
+      "reply_chars": 5425,
+      "max_message": 446,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 14
+      },
+      "tools": {
+        "read": 10,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 7,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "4b98436fd971546b23c7ff3fffd5bcaf0eabf5bba33e883db793e293e7d97993",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1386.85
+    },
+    {
+      "task": "SWECLAR-020",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1357,
+      "reply_chars": 6195,
+      "max_message": 464,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "5ce19b45ab41fff4967b0c3fc71562e76ddacb2edfa2ceafbb6166bb0f77b0e4",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-006": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1095.25
+    },
+    {
+      "task": "SWECLAR-053",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 952,
+      "reply_chars": 4597,
+      "max_message": 502,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "280e87d71ab217c5b99d3254aa008b04673b25fb586127be03fe0317a5c81f4b",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-006": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 875.94
+    },
+    {
+      "task": "SWECLAR-083",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1234,
+      "reply_chars": 3078,
+      "max_message": 463,
+      "retries": 0,
+      "calls": {
+        "clarify": 5,
+        "audit": 1,
+        "coding": 5
+      },
+      "tools": {
+        "read": 12,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 2,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "cf5390c010087337038b5e249bfea26bf13b092fb7e38738c9c1c6e11251af0b",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 961.08
+    },
+    {
+      "task": "SWECLAR-046",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 760,
+      "reply_chars": 4410,
+      "max_message": 418,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 14
+      },
+      "tools": {
+        "read": 13,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 2,
+        "edit": 8,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "cc5069e80a7f629b957b976ff2b0b493fed968bcdf090b131ab5c69bb76445d3",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1997.4
+    },
+    {
+      "task": "SWECLAR-028",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 903,
+      "reply_chars": 2446,
+      "max_message": 487,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "8694bb93685f7c8d5c8dc924d1697f5cbcb7fa354da51417b9aabcf5794438ab",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-006": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 725.86
+    },
+    {
+      "task": "SWECLAR-004",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1350,
+      "reply_chars": 4226,
+      "max_message": 548,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 7
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 4,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "6db1c6f78e39c4d2396c86f7f2ba0ecd7b0985b6a48083daee158c3028fc42fd",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1187.59
+    },
+    {
+      "task": "SWECLAR-033",
+      "rounds": 1,
+      "stop": "ready",
+      "question_chars": 421,
+      "reply_chars": 3829,
+      "max_message": 421,
+      "retries": 0,
+      "calls": {
+        "clarify": 3,
+        "audit": 1,
+        "coding": 14
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 1,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 5,
+        "edit": 7,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "e00574a659f3904a31dfc66489a34576650677dd490113352f37189013b7b222",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1471.77
+    },
+    {
+      "task": "SWECLAR-076",
+      "rounds": 1,
+      "stop": "ready",
+      "question_chars": 466,
+      "reply_chars": 3211,
+      "max_message": 466,
+      "retries": 0,
+      "calls": {
+        "clarify": 3,
+        "audit": 1,
+        "coding": 8
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 1,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 4,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "0f2b0579f6b81bba13721a4fcc5dbc0bf29aea525d0f9bc67bfe94d8be4d391f",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 876.05
+    },
+    {
+      "task": "SWECLAR-043",
+      "rounds": 1,
+      "stop": "ready",
+      "question_chars": 341,
+      "reply_chars": 1495,
+      "max_message": 341,
+      "retries": 0,
+      "calls": {
+        "clarify": 3,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 4,
+        "message_client": 1,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "b322826c98719d29aa6ffc830348d9d9085d6137651489958053aaa2f68ddcd5",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 430.72
+    },
+    {
+      "task": "SWECLAR-052",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 1006,
+      "reply_chars": 4926,
+      "max_message": 537,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 5
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 2,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "2f5292addfd4cc8b03ce213a6758fee3626a5755ea3dff56b8c5848d659940e0",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 777.93
+    },
+    {
+      "task": "SWECLAR-100",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 844,
+      "reply_chars": 2116,
+      "max_message": 448,
+      "retries": 0,
+      "calls": {
+        "clarify": 5,
+        "audit": 1,
+        "coding": 13
+      },
+      "tools": {
+        "read": 15,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 2,
+        "edit": 8,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "d45deb10273d186916a91b6e8e0334483f568674bf865bb358ede637db9bfc5e",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 862.1
+    },
+    {
+      "task": "SWECLAR-088",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 950,
+      "reply_chars": 5869,
+      "max_message": 507,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 7
+      },
+      "tools": {
+        "read": 4,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 4,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "b63cb207cba32753a2de1bf8ed195f98f8d37980bc985d3f6aa89abdf61d8d75",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1002.29
+    },
+    {
+      "task": "SWECLAR-070",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 807,
+      "reply_chars": 2033,
+      "max_message": 413,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 6
+      },
+      "tools": {
+        "read": 10,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "5c895b5e7f863ac999f0d5fa89efd296e1d86e98e43996c4ce970fe08a7676b3",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 506.04
+    },
+    {
+      "task": "SWECLAR-044",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1117,
+      "reply_chars": 3360,
+      "max_message": 460,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 2,
+        "coding": 13
+      },
+      "tools": {
+        "read": 17,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "write": 2,
+        "edit": 7,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "e408301db8fb8c8af2aeea5387c2086867efd52399153d6c844e6a0ed0197f50",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 1264.38
+    },
+    {
+      "task": "SWECLAR-069",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 913,
+      "reply_chars": 3625,
+      "max_message": 495,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 6
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 3,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "c8fb720373279e3a5dd84372562fe5f980747be9668c85bb85218847e85547e6",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 633.47
+    },
+    {
+      "task": "SWECLAR-048",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1332,
+      "reply_chars": 1883,
+      "max_message": 505,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 11,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "c66d39b037bc44875200daa97635e6c9f5b44586b8f06a1928f7c2fbcc69e021",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 467.95
+    },
+    {
+      "task": "SWECLAR-064",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 849,
+      "reply_chars": 4361,
+      "max_message": 427,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 6
+      },
+      "tools": {
+        "read": 5,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "5b473e88200bb1b4bc7ed8a66baa40a23acf602b03ed93c97324cdc0ae7ef9c7",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 756.14
+    },
+    {
+      "task": "SWECLAR-067",
+      "rounds": 1,
+      "stop": "ready",
+      "question_chars": 471,
+      "reply_chars": 488,
+      "max_message": 471,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 1,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "8c1ecc64a0026489630f022714628ed822ed27ae246b9b2de9ed9976511d3c84",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 216.14
+    },
+    {
+      "task": "SWECLAR-073",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 846,
+      "reply_chars": 3512,
+      "max_message": 434,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 11
+      },
+      "tools": {
+        "read": 6,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 7,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "c901d994162e1f8bfa0539f5b6b38b10be3ee5c465e7afab53a76957abd35aa1",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 1218.06
+    },
+    {
+      "task": "SWECLAR-065",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1313,
+      "reply_chars": 2921,
+      "max_message": 466,
+      "retries": 0,
+      "calls": {
+        "clarify": 4,
+        "audit": 1,
+        "coding": 3
+      },
+      "tools": {
+        "read": 8,
+        "message_client": 3,
+        "submit_audit_answers": 1,
+        "edit": 2,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "f378acada2d67444804889c1a059bf3606275982fe8085a57cb9a97870781ae0",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": false
+        }
+      },
+      "resolved": false,
+      "execution_seconds": 458.19
+    },
+    {
+      "task": "SWECLAR-008",
+      "rounds": 3,
+      "stop": "round_budget_exhausted",
+      "question_chars": 1528,
+      "reply_chars": 7583,
+      "max_message": 559,
+      "retries": 0,
+      "calls": {
+        "clarify": 5,
+        "audit": 1,
+        "coding": 14
+      },
+      "tools": {
+        "read": 10,
+        "message_client": 4,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 10,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "aae29ab8faeb8f4e8b393a387e2581d62e0771a2ae42e5c5f5b731d79bd8f161",
+      "units": {
+        "RU-001": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-006": {
+          "score": 0.5,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 929.42
+    },
+    {
+      "task": "SWECLAR-081",
+      "rounds": 2,
+      "stop": "ready",
+      "question_chars": 993,
+      "reply_chars": 5310,
+      "max_message": 570,
+      "retries": 0,
+      "calls": {
+        "clarify": 5,
+        "audit": 1,
+        "coding": 4
+      },
+      "tools": {
+        "read": 4,
+        "message_client": 2,
+        "finish_clarification": 1,
+        "submit_audit_answers": 1,
+        "write": 1,
+        "edit": 1,
+        "submit_delivery": 1
+      },
+      "prompt_sha256": "0dcfe463337c5686c7f3a5a9124f71149b180d9d8bda708383b8a8bf50e557af",
+      "units": {
+        "RU-001": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-002": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-003": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-004": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-005": {
+          "score": 0,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        },
+        "RU-006": {
+          "score": 1,
+          "conflict": false,
+          "votes": [],
+          "passed": true
+        }
+      },
+      "resolved": true,
+      "execution_seconds": 641.23
+    }
+  ]
+}
